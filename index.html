@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#315b42">
+<title>MISSION 50</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f3e9;color:#243329;font-family:Arial,sans-serif}
+header{padding:25px 20px 10px}
+h1{font-size:30px;margin:0}
+main{padding:15px 20px 35px;max-width:650px;margin:auto}
+.card{background:#fffef8;border-radius:22px;padding:22px;margin-bottom:20px;box-shadow:0 3px 15px #263b2410}
+.eyebrow{font-size:12px;letter-spacing:2px;font-weight:bold;color:#49664e}
+.score{font-size:48px;font-weight:bold;margin:8px 0}
+progress{width:100%;height:13px;accent-color:#80a887}
+.mission{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid #e1e5d9}
+.mission:last-child{border:0}
+.points{font-weight:bold;color:#496e50;white-space:nowrap}
+button{border:0;border-radius:13px;padding:13px 17px;background:#a5c4a4;color:#203a29;font-weight:bold;font-size:15px;cursor:pointer}
+button:disabled{opacity:.5}
+.primary{width:100%;padding:17px;font-size:17px}
+input,select{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccd4c8;border-radius:10px;font-size:16px;background:white}
+label{font-size:14px;font-weight:bold}
+.hidden{display:none}
+.small{font-size:13px;color:#6b756c}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+nav button{flex:1}
+h2{font-size:21px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎯 MISSION 50</h1>
+  <p id="today" class="eyebrow"></p>
+</header>
+
+<main>
+  <nav>
+    <button onclick="showPage('home')">Aujourd'hui</button>
+    <button onclick="showPage('missions')">Missions</button>
+    <button onclick="showPage('history')">Historique</button>
+  </nav>
+
+  <section id="home">
+    <div class="card">
+      <div class="eyebrow">MES POINTS AUJOURD'HUI</div>
+      <div class="score"><span id="score">0</span>
+        <span style="font-size:20px">/ <span id="goal">50</span> pts</span>
+      </div>
+      <progress id="progress" value="0" max="50"></progress>
+      <p id="remaining">50 points restants</p>
+    </div>
+
+    <h2>Mes missions</h2>
+    <div id="missionList"></div>
+    <button class="primary" onclick="showPage('missions')">+ Créer une mission</button>
+  </section>
+
+  <section id="missions" class="hidden">
+    <div class="card">
+      <h2>Créer une mission</h2>
+      <label>Nom de la mission</label>
+      <input id="newName" placeholder="Ex : Ranger la cuisine">
+
+      <label>Nombre de points</label>
+      <input id="newPoints" type="number" min="1" value="10">
+
+      <label>Type de mission</label>
+      <select id="newType" onchange="toggleDuration()">
+        <option value="check">À cocher une fois terminée</option>
+        <option value="timer">Avec chronomètre</option>
+      </select>
+
+      <div id="durationBox" class="hidden">
+        <label>Durée en minutes</label>
+        <input id="newDuration" type="number" min="1" value="10">
+      </div>
+
+      <label>Répétition</label>
+      <select id="newRepeat" onchange="toggleDays()">
+        <option value="daily">Tous les jours</option>
+        <option value="weekly">Certains jours de la semaine</option>
+        <option value="once">Une date précise</option>
+      </select>
+
+      <div id="daysBox" class="hidden">
+        <label>Jours concernés</label>
+        <p id="days">
+          <label><input type="checkbox" value="1"> Lundi</label>
+          <label><input type="checkbox" value="2"> Mardi</label>
+          <label><input type="checkbox" value="3"> Mercredi</label>
+          <label><input type="checkbox" value="4"> Jeudi</label>
+          <label><input type="checkbox" value="5"> Vendredi</label>
+          <label><input type="checkbox" value="6"> Samedi</label>
+          <label><input type="checkbox" value="0"> Dimanche</label>
+        </p>
+      </div>
+
+      <div id="dateBox" class="hidden">
+        <label>Date de la mission</label>
+        <input id="newDate" type="date">
+      </div>
+
+      <button class="primary" onclick="addMission()">Enregistrer la mission</button>
+    </div>
+    <div id="allMissions"></div>
+  </section>
+
+  <section id="history" class="hidden">
+    <div class="card">
+      <h2>Mon historique</h2>
+      <p>Points gagnés par jour :</p>
+      <div id="historyList"></div>
+    </div>
+  </section>
+
+  <section id="timer" class="hidden">
+    <div class="card" style="text-align:center">
+      <h2 id="timerName">Ma mission</h2>
+      <div class="score" id="clock">10:00</div>
+      <button class="primary" id="timerButton" onclick="startTimer()">Démarrer</button>
+      <button onclick="stopTimer()">Arrêter</button>
+      <p class="small">Les points seront attribués après validation.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+const todayKey=()=>new Date().toLocaleDateString('sv-SE');
+const defaultMissions=[
+ {id:1,name:"Ranger le salon",points:15,type:"timer",duration:10,repeat:"daily"},
+ {id:2,name:"Écrire dans mon journal",points:10,type:"check",repeat:"daily"},
+ {id:3,name:"Faire mon lit",points:10,type:"check",repeat:"daily"},
+ {id:4,name:"Marcher 15 minutes",points:20,type:"check",repeat:"daily"}
+];
+let data=JSON.parse(localStorage.getItem("mission50")||"null")||{
+ goal:50,missions:defaultMissions,history:{},done:{}
+};
+let timerInterval=null,currentMission=null,seconds=0;
+
+function save(){localStorage.setItem("mission50",JSON.stringify(data))}
+function dateText(){return new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}
+document.getElementById("today").textContent=dateText();
+
+function isDue(m){
+ let d=new Date(),day=d.getDay(),date=todayKey();
+ if(m.repeat==="daily")return true;
+ if(m.repeat==="weekly")return (m.days||[]).includes(day);
+ if(m.repeat==="once")return m.date===date;
+ return false;
+}
+function doneKey(m){return todayKey()+"_"+m.id}
+function pointsToday(){return Object.entries(data.done).filter(([k,v])=>k.startsWith(todayKey()+"_")&&v).reduce((s,[k])=>s+(data.missions.find(m=>k===doneKey(m))?.points||0),0)}
+function render(){
+ let score=pointsToday();
+ document.getElementById("score").textContent=score;
+ document.getElementById("goal").textContent=data.goal;
+ document.getElementById("progress").max=data.goal;
+ document.getElementById("progress").value=Math.min(score,data.goal);
+ document.getElementById("remaining").textContent=Math.max(0,data.goal-score)+" points restants";
+ let list=data.missions.filter(isDue);
+ document.getElementById("missionList").innerHTML=list.map(m=>{
+ let done=!!data.done[doneKey(m)];
+ return `<div class="mission">
+ <div><strong>${escapeHTML(m.name)}</strong><div class="small">${m.type==="timer"?m.duration+" min · Chronométrée":"À cocher"}</div></div>
+ <span class="points">+${m.points} pts</span>
+ ${m.type==="timer"?`<button ${done?"disabled":""} onclick="openTimer(${m.id})">${done?"Fait":"▶ Lancer"}</button>`:`<input style="width:24px;height:24px" type="checkbox" ${done?"checked disabled":""} onchange="complete(${m.id})">`}
+ </div>`}).join("")||"<p>Aucune mission aujourd'hui.</p>";
+ document.getElementById("allMissions").innerHTML=data.missions.map(m=>`<div class="mission"><span>${escapeHTML(m.name)} · ${m.points} pts</span><button onclick="removeMission(${m.id})">Supprimer</button></div>`).join("");
+ document.getElementById("historyList").innerHTML=Object.entries(data.history).sort().reverse().map(([d,p])=>`<p>${d} : <strong>${p} points</strong></p>`).join("")||"Tes résultats apparaîtront ici.";
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function complete(id){
+ let m=data.missions.find(x=>x.id===id);
+ if(!m||data.done[doneKey(m)])return;
+ data.done[doneKey(m)]=true;
+ data.history[todayKey()]=pointsToday();
+ save();render();
+}
+function addMission(){
+ let name=document.getElementById("newName").value.trim();
+ let points=Number(document.getElementById("newPoints").value);
+ let type=document.getElementById("newType").value;
+ let repeat=document.getElementById("newRepeat").value;
+ if(!name||points<1){alert("Indique un nom et un nombre de points valide.");return}
+ let m={id:Date.now(),name,points,type,repeat};
+ if(type==="timer")m.duration=Math.max(1,Number(document.getElementById("newDuration").value)||10);
+ if(repeat==="weekly"){
+ m.days=[...document.querySelectorAll("#days input:checked")].map(x=>Number(x.value));
+ if(!m.days.length){alert("Choisis au moins un jour.");return}
+ }
+ if(repeat==="once"){
+ m.date=document.getElementById("newDate").value;
+ if(!m.date){alert("Choisis une date.");return}
+ }
+ data.missions.push(m);save();render();
+ document.getElementById("newName").value="";
+ showPage("home");
+}
+function removeMission(id){
+ if(confirm("Supprimer cette mission ?")){
+ data.missions=data.missions.filter(m=>m.id!==id);save();render();
+ }}
+function toggleDuration(){document.getElementById("durationBox").classList.toggle("hidden",document.getElementById("newType").value!=="timer")}
+function toggleDays(){
+ let r=document.getElementById("newRepeat").value;
+ document.getElementById("daysBox").classList.toggle("hidden",r!=="weekly");
+ document.getElementById("dateBox").classList.toggle("hidden",r!=="once");
+}
+function showPage(p){
+ ["home","missions","history","timer"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==p));
+}
+function openTimer(id){
+ currentMission=data.missions.find(m=>m.id===id);
+ seconds=currentMission.duration*60;
+ document.getElementById("timerName").textContent=currentMission.name;
+ updateClock();showPage("timer");
+}
+function updateClock(){
+ document.getElementById("clock").textContent=Math.floor(seconds/60).toString().padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
+}
+function startTimer(){
+ if(timerInterval)return;
+ document.getElementById("timerButton").textContent="En cours…";
+ timerInterval=setInterval(()=>{
+ seconds--;updateClock();
+ if(seconds<=0){stopTimer();alert("Temps écoulé ! Valide ta mission si elle est terminée.")}
+ },1000);
+}
+function stopTimer(){
+ clearInterval(timerInterval);timerInterval=null;
+ document.getElementById("timerButton").textContent="Reprendre";
+}
+render();
+</script>
+</body>
+</html>
