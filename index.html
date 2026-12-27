@@ -230,6 +230,28 @@ h2{font-size:21px}
       <p class="small">Les points seront attribués après validation.</p>
     </div>
   </section>
+  <section id="timerValidation" class="hidden">
+  <div class="card" style="text-align:center">
+    <h2>⏱️ Temps écoulé !</h2>
+
+    <h2>As-tu réalisé ta mission ?</h2>
+
+    <p class="small">
+      Confirme si tu as bien effectué le travail demandé.
+    </p>
+
+    <button class="primary"
+      onclick="validateTimerMission(true)">
+      ✅ OUI, mission réalisée
+    </button>
+
+    <button
+      style="background:#f2d4d0;color:#8b2929;margin-top:10px"
+      onclick="validateTimerMission(false)">
+      ❌ NON, mission non réalisée
+    </button>
+  </div>
+</section>
 </main>
 
 <script>
@@ -708,20 +730,50 @@ async function saveMissionEdits() {
 }
 function openTimer(id){
  currentMission=data.missions.find(m=>m.id===id);
+
+ window.currentTimerMissionId = id;
+
  seconds=currentMission.duration*60;
  document.getElementById("timerName").textContent=currentMission.name;
- updateClock();showPage("timer");
+
+ document.getElementById("timerValidation").classList.add("hidden");
+ document.getElementById("timerButton").textContent="Démarrer";
+
+ updateClock();
+ showPage("timer");
 }
 function updateClock(){
  document.getElementById("clock").textContent=Math.floor(seconds/60).toString().padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
 }
 function startTimer(){
  if(timerInterval)return;
+
  document.getElementById("timerButton").textContent="En cours…";
+
  timerInterval=setInterval(()=>{
- seconds--;updateClock();
- if(seconds<=0){stopTimer();alert("Temps écoulé ! Valide ta mission si elle est terminée.")}
+   seconds--;
+   updateClock();
+
+   if(seconds<=0){
+     stopTimer();
+
+     document.getElementById("timer").classList.add("hidden");
+     document.getElementById("timerValidation").classList.remove("hidden");
+   }
  },1000);
+}
+  async function validateTimerMission(answer) {
+  const missionId = window.currentTimerMissionId;
+
+  document.getElementById("timerValidation").classList.add("hidden");
+
+  if (answer === true) {
+    await complete(missionId);
+  } else {
+    alert("Pas de points attribués. Tu pourras refaire cette mission plus tard.");
+  }
+
+  showPage("home");
 }
 function stopTimer(){
  clearInterval(timerInterval);timerInterval=null;
