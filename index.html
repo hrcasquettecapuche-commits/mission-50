@@ -495,21 +495,30 @@ function toggleDays(){
 
   table.innerHTML = data.missions.map(m => `
     <tr style="border-bottom:1px solid #e1e5d9">
-      <td style="padding:10px">${escapeHTML(m.name)}</td>
-      <td style="padding:10px">${m.points} pts</td>
-      <td style="padding:10px">${m.type === "timer" ? "Chronométrée" : "À cocher"}</td>
-      <td style="padding:10px">
-        <button style="padding:8px;font-size:12px;margin:3px"
-  onclick="editMissionTitle('${m.id}')">Modifier</button>
-<button style="padding:8px;font-size:12px;margin:3px"
-  onclick="removeMission('${m.id}')">Supprimer</button>
+      <td colspan="4" style="padding:12px 8px">
+        <strong>${escapeHTML(m.name)}</strong>
+        <div class="small">
+          ${m.points} points ·
+          ${m.type === "timer" ? "Chronométrée" : "À cocher"}
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button onclick="editMissionTitle('${m.id}')">
+            ✏️ Modifier
+          </button>
+
+          <button style="background:#f2d4d0;color:#8b2929"
+            onclick="removeMission('${m.id}')">
+            🗑 Supprimer
+          </button>
+        </div>
       </td>
     </tr>
   `).join("") || `
     <tr><td colspan="4">Aucune mission enregistrée.</td></tr>
   `;
 }
-function showPage(p){
+  function showPage(p){
   if (p === "adminMissions" && window.currentMember?.role !== "admin") {
     alert("Accès réservé à l'administratrice.");
     return;
