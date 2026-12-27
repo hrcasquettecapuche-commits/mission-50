@@ -450,8 +450,41 @@ function toggleDays(){
  document.getElementById("daysBox").classList.toggle("hidden",r!=="weekly");
  document.getElementById("dateBox").classList.toggle("hidden",r!=="once");
 }
+  function renderAdminMissions() {
+  const table = document.getElementById("adminMissionTable");
+
+  if (window.currentMember?.role !== "admin") {
+    table.innerHTML = "";
+    return;
+  }
+
+  table.innerHTML = data.missions.map(m => `
+    <tr style="border-bottom:1px solid #e1e5d9">
+      <td style="padding:10px">${escapeHTML(m.name)}</td>
+      <td style="padding:10px">${m.points} pts</td>
+      <td style="padding:10px">${m.type === "timer" ? "Chronométrée" : "À cocher"}</td>
+      <td style="padding:10px">
+        <button onclick="editMissionTitle('${m.id}')">Modifier</button>
+        <button onclick="removeMission('${m.id}')">Supprimer</button>
+      </td>
+    </tr>
+  `).join("") || `
+    <tr><td colspan="4">Aucune mission enregistrée.</td></tr>
+  `;
+}
 function showPage(p){
- ["home","missions","history","timer"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==p));
+  if (p === "adminMissions" && window.currentMember?.role !== "admin") {
+    alert("Accès réservé à l'administratrice.");
+    return;
+  }
+
+  ["home","missions","history","timer","adminMissions"].forEach(x => {
+    document.getElementById(x).classList.toggle("hidden", x !== p);
+  });
+
+  if (p === "adminMissions") {
+    renderAdminMissions();
+  }
 }
 function openTimer(id){
  currentMission=data.missions.find(m=>m.id===id);
@@ -646,6 +679,7 @@ function startRealtimeScores() {
 
  window.currentMember = member;
     document.getElementById("createMissionButton").classList.toggle("hidden", member.role !== "admin");
+    document.getElementById("adminNavButton").classList.toggle("hidden", member.role !== "admin");
 await loadMissions();
 await loadCompletions();
 await loadFamilyScores();
