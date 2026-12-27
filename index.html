@@ -517,7 +517,7 @@ function pointsToday() {
                 <strong>${escapeHTML(m.name)}</strong>
                 <div class="small">✓ ${escapeHTML(name)}</div>
                 ${window.currentMember?.role === "admin"
-                  ? `<button onclick="undoCompletion('${m.id}')">Annuler</button>`
+                  ? `<button onclick="undoCompletion('${m.id}', '${owner}')">Annuler</button>`
                   : ""}
               </div>
               <strong style="color:#477A55;white-space:nowrap;">
