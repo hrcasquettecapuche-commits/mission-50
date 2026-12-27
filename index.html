@@ -1007,12 +1007,19 @@ async function loadCompletions() {
     const mission = data.missions.find(m => m.id === row.mission_id);
     if (!mission) return;
 
-    const dateKey = row.mission_id + "_" + row.user_id;
+    const individualKey = row.mission_id + "_" + row.user_id;
 
-    if (!data.completionDates[dateKey]) {
-      data.completionDates[dateKey] = [];
+    if (!data.completionDates[individualKey]) {
+      data.completionDates[individualKey] = [];
     }
-    data.completionDates[dateKey].push(row.completed_on);
+    data.completionDates[individualKey].push(row.completed_on);
+
+    if (mission.missionMode !== "individual") {
+      if (!data.completionDates[row.mission_id]) {
+        data.completionDates[row.mission_id] = [];
+      }
+      data.completionDates[row.mission_id].push(row.completed_on);
+    }
 
     if (row.completed_on === todayKey()) {
       const key = mission.missionMode === "individual"
@@ -1024,7 +1031,7 @@ async function loadCompletions() {
     }
   });
 }
-async function loadMissions() {
+  async function loadMissions() {
   const { data: rows, error } = await supabaseClient
     .from("missions")
     .select("*")
