@@ -578,46 +578,55 @@ async function undoCompletion(missionId, userId) {
 
   alert("Validation annulée. Les scores ont été actualisés.");
 }
-  async function complete(id) {
-  if (!window.currentMember) {
-    alert("Connecte-toi d'abord.");
-    return;
-  }
+  
+async function complete(id) {
+  try {
+    if (!window.currentMember) {
+      alert("Connecte-toi d'abord.");
+      return;
+    }
 
-  const mission = data.missions.find(m => String(m.id) === String(id));
+    const mission = data.missions.find(m => String(m.id) === String(id));
 
-  if (!mission) {
-    alert("Mission introuvable.");
-    return;
-  }
+    if (!mission) {
+      alert("Mission introuvable.");
+      return;
+    }
 
-  const confirmation = confirm(
-    "La tâche « " + mission.name + " » a-t-elle bien été réalisée ?"
-  );
+    const confirmation = confirm(
+      "La tâche « " + mission.name + " » a-t-elle bien été réalisée ?"
+    );
 
-  if (!confirmation) {
-    render();
-    return;
-  }
+    if (!confirmation) {
+      render();
+      return;
+    }
 
-  const { data: result, error } = await supabaseClient.rpc(
-    "complete_mission",
-    { p_mission_id: mission.id }
-  );
+    const { data: result, error } = await supabaseClient.rpc(
+      "complete_mission",
+      { p_mission_id: mission.id }
+    );
 
-  if (error) {
-    alert("Impossible de valider la mission : " + error.message);
+    if (error) {
+      throw error;
+    }
+
+    if (!result || !result.success) {
+      throw new Error("La validation n'a pas été confirmée par la base de données.");
+    }
+
     await loadCompletions();
+    await loadFamilyScores();
     render();
-    return;
+
+    alert("Mission validée ! " + result.points + " points enregistrés.");
+
+  } catch (error) {
+    console.error("Erreur complète de validation :", error);
+    alert("ERREUR DE VALIDATION : " + (error.message || JSON.stringify(error)));
   }
-
-  await loadCompletions();
-  await loadFamilyScores();
-  render();
-
-  alert("Mission validée ! " + result.points + " points enregistrés.");
 }
+
   function toggleMissionRecipients() {
   const mode = document.getElementById("newMissionMode").value;
   const box = document.getElementById("missionRecipientsBox");
