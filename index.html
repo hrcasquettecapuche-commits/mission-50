@@ -177,8 +177,12 @@ function isDue(m){
  return false;
 }
 function doneKey(m){return todayKey()+"_"+m.id}
-function pointsToday(){return Object.entries(data.done).filter(([k,v])=>k.startsWith(todayKey()+"_")&&v).reduce((s,[k])=>s+(data.missions.find(m=>k===doneKey(m))?.points||0),0)}
-function render(){
+function pointsToday(){
+  return data.missions
+    .filter(m => data.done[todayKey()+"_"+m.id])
+    .reduce((total, mission) => total + mission.points, 0);
+}
+  function render(){
  let score=pointsToday();
  document.getElementById("score").textContent=score;
  document.getElementById("goal").textContent=data.goal;
@@ -211,14 +215,27 @@ async function complete(id) {
     return;
   }
 
-  const today = new Date().toISOString().slice(0, 10);
+  const key = todayKey() + "_" + mission.id;
+
+  if (data.done[key]) {
+    alert("Cette mission est déjà validée aujourd'hui.");
+    return;
+  }
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    alert("Connexion expirée. Reconnecte-toi.");
+    return;
+  }
 
   const { error } = await supabaseClient
     .from("mission_completions")
     .insert({
       mission_id: mission.id,
-      user_id: (await supabaseClient.auth.getUser()).data.user.id,
-      completed_on: today
+      user_id: userData.user.id,
+      completed_on: todayKey()
     });
 
   if (error) {
@@ -226,11 +243,13 @@ async function complete(id) {
     return;
   }
 
-  alert("Mission validée ! Tes points sont enregistrés.");
+  data.done[key] = true;
+
   render();
+
+  alert("Mission validée ! Tes points sont enregistrés.");
 }
-  
-function addMission(){
+  function addMission(){
  let name=document.getElementById("newName").value.trim();
  let points=Number(document.getElementById("newPoints").value);
  let type=document.getElementById("newType").value;
@@ -285,6 +304,30 @@ function stopTimer(){
  document.getElementById("timerButton").textContent="Reprendre";
 }
 render();
+  async function loadCompletions() {
+  const { data: userData } = await supabaseClient.auth.getUser();
+  const user = userData.user;
+
+  if (!user) return;
+
+  const { data: rows, error } = await supabaseClient
+    .from("mission_completions")
+    .select("mission_id, points_awarded")
+    .eq("family_id", window.currentMember.family_id)
+    .eq("user_id", user.id)
+    .eq("completed_on", todayKey());
+
+  if (error) {
+    alert("Erreur lors du chargement des points : " + error.message);
+    return;
+  }
+
+  data.done = {};
+
+  rows.forEach(row => {
+    data.done[todayKey() + "_" + row.mission_id] = true;
+  });
+}
   async function loadMissions() {
   const { data: rows, error } = await supabaseClient
     .from("missions")
@@ -358,9 +401,11 @@ render();
     return;
   }
 
-  window.currentMember = member;
-    await loadMissions();
-  document.getElementById("loginScreen").style.display = "none";
+ window.currentMember = member;
+await loadMissions();
+await loadCompletions();
+render();
+document.getElementById("loginScreen").style.display = "none";
   errorBox.textContent = "";
 }
 </script>
