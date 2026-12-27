@@ -322,20 +322,28 @@ function pointsToday(){
     let availableMissions = list.filter(m => !data.done[doneKey(m)]);
 let completedMissions = list.filter(m => data.done[doneKey(m)]);
  
-    
-   document.getElementById("missionList").innerHTML =
+
+const categories = ["Cuisine", "Chambre", "Salon", "Salle de bain", "Linge", "Autres"];
+
+document.getElementById("missionList").innerHTML =
   `<h3>À faire</h3>` +
-  (availableMissions.map(m => {
-    return `<div class="mission">
-      <div>
-        <strong>${escapeHTML(m.name)}</strong>
-        <div class="small">${m.type==="timer" ? m.duration+" min · Chronométrée" : "À cocher"}</div>
-      </div>
-      <span class="points">+${m.points} pts</span>
-      ${m.type==="timer"
-        ? `<button onclick="openTimer('${m.id}')">▶ Lancer</button>`
-        : `<input style="width:24px;height:24px" type="checkbox" onchange="complete('${m.id}')">`}
-    </div>`;
+  (categories.map(category => {
+    const missions = availableMissions.filter(m => (m.category || "Autres") === category);
+    if (!missions.length) return "";
+
+    return `<h4>${category}</h4>` +
+      missions.map(m => `
+        <div class="mission">
+          <div>
+            <strong>${escapeHTML(m.name)}</strong>
+            <div class="small">${m.type === "timer" ? m.duration + " min · Chronométrée" : "À cocher"}</div>
+          </div>
+          <span class="points">+${m.points} pts</span>
+          ${m.type === "timer"
+            ? `<button onclick="openTimer('${m.id}')">▶ Lancer</button>`
+            : `<input style="width:24px;height:24px" type="checkbox" onchange="complete('${m.id}')">`}
+        </div>
+      `).join("");
   }).join("") || "<p>Aucune mission disponible.</p>") +
 
   `<h3>Terminées aujourd'hui</h3>` +
@@ -347,16 +355,20 @@ let completedMissions = list.filter(m => data.done[doneKey(m)]);
       <div>
         <strong>${escapeHTML(m.name)}</strong>
         <div class="small">✓ Terminée par ${escapeHTML(name)}</div>
-${window.currentMember?.role === "admin"
-  ? `<button onclick="undoCompletion('${m.id}')">Annuler la validation</button>`
-  : ""}
+        ${window.currentMember?.role === "admin"
+          ? `<button onclick="undoCompletion('${m.id}')">Annuler la validation</button>`
+          : ""}
       </div>
       <span class="points">+${m.points} pts</span>
     </div>`;
   }).join("") || "<p>Aucune mission terminée.</p>");
-    
-    document.getElementById("historyList").innerHTML=Object.entries(data.history).sort().reverse().map(([d,p])=>`<p>${d} : <strong>${p} points</strong></p>`).join("")||"Tes résultats apparaîtront ici.";
-}
+
+document.getElementById("historyList").innerHTML =
+  Object.entries(data.history).sort().reverse()
+    .map(([d,p]) => `<p>${d} : <strong>${p} points</strong></p>`)
+    .join("") || "Tes résultats apparaîtront ici.";
+
+  }
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
 
