@@ -550,7 +550,7 @@ function pointsToday() {
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
 
-async function undoCompletion(missionId) {
+async function undoCompletion(missionId, userId) {
   if (window.currentMember?.role !== "admin") {
     alert("Action réservée à l'administratrice.");
     return;
@@ -564,6 +564,7 @@ async function undoCompletion(missionId) {
     .from("mission_completions")
     .delete()
     .eq("mission_id", missionId)
+    .eq("user_id", userId)
     .eq("completed_on", todayKey());
 
   if (error) {
@@ -577,8 +578,7 @@ async function undoCompletion(missionId) {
 
   alert("Validation annulée. Les scores ont été actualisés.");
 }
-
-async function complete(id) {
+  async function complete(id) {
   if (!window.currentMember) {
     alert("Connecte-toi d'abord.");
     return;
