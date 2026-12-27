@@ -324,6 +324,14 @@ let completedMissions = list.filter(m => data.done[doneKey(m)]);
  
 
 const categories = ["Cuisine", "Chambre", "Salon", "Salle de bain", "Linge", "Autres"];
+    const categoryStyles = {
+  "Cuisine": { color: "#FFF0D9", icon: "🍳" },
+  "Chambre": { color: "#E8E2FA", icon: "🛏️" },
+  "Salon": { color: "#DDEFE4", icon: "🛋️" },
+  "Salle de bain": { color: "#DDEFFA", icon: "🚿" },
+  "Linge": { color: "#FCE2EB", icon: "🧺" },
+  "Autres": { color: "#E9E9E9", icon: "🧹" }
+};
 
 document.getElementById("missionList").innerHTML =
   `<h3>À faire</h3>` +
@@ -331,7 +339,15 @@ document.getElementById("missionList").innerHTML =
     const missions = availableMissions.filter(m => (m.category || "Autres") === category);
     if (!missions.length) return "";
 
-    return `<h4>${category}</h4>` +
+   return `<h4 style="
+  background:${categoryStyles[category].color};
+  padding:12px 16px;
+  border-radius:12px;
+  margin:18px 0 10px;
+  color:#555;
+  font-size:17px;
+  font-weight:600;
+">${categoryStyles[category].icon} ${category}</h4>` +
       missions.map(m => `
         <div class="mission">
           <div>
