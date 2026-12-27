@@ -351,13 +351,20 @@ function isDue(m) {
 
   return today + "_" + m.id;
 }
-function pointsToday(){
+function pointsToday() {
   const userId = window.currentMember?.user_id;
 
   return data.missions
     .filter(m => {
-      const key = todayKey() + "_" + m.id;
-      return data.done[key] && data.completionOwners?.[key] === userId;
+      const key = doneKey(m);
+
+      if (!data.done[key]) return false;
+
+      if (m.missionMode === "individual") {
+        return true;
+      }
+
+      return data.completionOwners?.[key] === userId;
     })
     .reduce((total, mission) => total + mission.points, 0);
 }
