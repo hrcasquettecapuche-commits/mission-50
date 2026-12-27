@@ -40,6 +40,19 @@ h2{font-size:21px}
 </style>
 </head>
 <body>
+  <div id="loginScreen" style="position:fixed;inset:0;background:#f4f3e9;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div style="background:white;padding:28px;border-radius:20px;width:100%;max-width:380px;text-align:center">
+    <h1>🎯 MISSION 50</h1>
+    <p>MAISON</p>
+    <h2>Bienvenue !</h2>
+    <label for="loginName">Ton prénom</label>
+    <input id="loginName" type="text" placeholder="Ex : Adam">
+    <label for="loginCode">Ton code personnel</label>
+    <input id="loginCode" type="password" placeholder="Ton code">
+    <button class="primary" onclick="loginMission50()">Se connecter</button>
+    <p id="loginError" style="color:#b00020"></p>
+  </div>
+</div>
 <header>
   <h1>🎯 MISSION 50</h1>
   <p id="today" class="eyebrow"></p>
@@ -243,6 +256,56 @@ function stopTimer(){
  document.getElementById("timerButton").textContent="Reprendre";
 }
 render();
+  async function loginMission50() {
+  const name = document.getElementById("loginName").value.trim().toLowerCase();
+  const code = document.getElementById("loginCode").value;
+  const errorBox = document.getElementById("loginError");
+
+  const accounts = {
+    "adam": "adam@mission50.test",
+    "emy": "emy@mission50.test",
+    "chloé": "chloe@mission50.test",
+    "chloe": "chloe@mission50.test",
+    "roland": "roland@mission50.test",
+    "hélène": "helene_richy@hotmail.com",
+    "helene": "helene_richy@hotmail.com"
+  };
+
+  const email = accounts[name];
+
+  if (!email || !code) {
+    errorBox.textContent = "Vérifie ton prénom et ton code.";
+    return;
+  }
+
+  errorBox.textContent = "Connexion en cours...";
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email: email,
+    password: code
+  });
+
+  if (error) {
+    errorBox.textContent = "Prénom ou code incorrect.";
+    return;
+  }
+
+  const { data: member, error: memberError } = await supabaseClient
+    .from("family_members")
+    .select("display_name, role, family_id")
+    .eq("user_id", data.user.id)
+    .single();
+
+  if (memberError || !member) {
+    errorBox.textContent = "Ce compte n'est pas rattaché à la famille.";
+    await supabaseClient.auth.signOut();
+    return;
+  }
+
+  window.currentMember = member;
+  document.getElementById("loginScreen").style.display = "none";
+  errorBox.textContent = "";
+}
 </script>
 </body>
 </html>
