@@ -324,10 +324,33 @@ alert("Mission validée ! Tes points sont enregistrés.");
   alert("Mission ajoutée pour toute la famille !");
 }
   
-  function removeMission(id){
- if(confirm("Supprimer cette mission ?")){
- data.missions=data.missions.filter(m=>m.id!==id);save();render();
- }}
+async function removeMission(id) {
+  if (!window.currentMember || window.currentMember.role !== "admin") {
+    alert("Seule Hélène peut supprimer une mission.");
+    return;
+  }
+
+  if (!confirm("Supprimer cette mission pour toute la famille ?")) {
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("missions")
+    .update({ active: false })
+    .eq("id", id)
+    .eq("family_id", window.currentMember.family_id);
+
+  if (error) {
+    alert("Impossible de supprimer la mission : " + error.message);
+    return;
+  }
+
+  await loadMissions();
+  await loadFamilyScores();
+  render();
+
+  alert("Mission supprimée pour toute la famille.");
+}
 function toggleDuration(){document.getElementById("durationBox").classList.toggle("hidden",document.getElementById("newType").value!=="timer")}
 function toggleDays(){
  let r=document.getElementById("newRepeat").value;
