@@ -315,30 +315,34 @@ document.getElementById("today").textContent=dateText();
 
 
 
-function isDue(m){
+function isDue(m) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
   const day = today.getDay();
   const date = todayKey();
 
-  if(m.repeat === "once" && m.date !== date) return false;
-  if(m.repeat === "weekly" && !(m.days || []).includes(day)) return false;
+  if (m.repeat === "once" && m.date !== date) return false;
+  if (m.repeat === "weekly" && !(m.days || []).includes(day)) return false;
 
-  const completions = data.completionDates?.[m.id] || [];
+  const completionKey = m.missionMode === "individual"
+    ? m.id + "_" + window.currentMember.user_id
+    : m.id + "_" + (data.completionOwners?.[todayKey() + "_" + m.id] || "");
 
-  if(completions.length > 0 && (m.cooldown || 0) > 0){
+  const completions = data.completionDates?.[completionKey] || [];
+
+  if (completions.length > 0 && (m.cooldown || 0) > 0) {
     const lastDate = new Date(completions[completions.length - 1] + "T00:00:00");
     const nextDate = new Date(lastDate);
 
     nextDate.setDate(nextDate.getDate() + m.cooldown);
 
-    if(today < nextDate) return false;
+    if (today < nextDate) return false;
   }
 
   return ["daily", "weekly", "once"].includes(m.repeat);
 }
-function doneKey(m) {
+  function doneKey(m) {
   const today = todayKey();
 
   if (m.missionMode === "individual") {
