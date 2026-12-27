@@ -250,9 +250,10 @@ async function complete(id) {
 
   data.done[key] = true;
 
-  render();
+render();
+await loadFamilyScores();
 
-  alert("Mission validée ! Tes points sont enregistrés.");
+alert("Mission validée ! Tes points sont enregistrés.");
 }
   function addMission(){
  let name=document.getElementById("newName").value.trim();
