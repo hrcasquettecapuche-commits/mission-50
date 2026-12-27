@@ -873,6 +873,22 @@ function openMissionEditor(id) {
   document.getElementById("editRepeat").value = mission.repeat;
   document.getElementById("editDate").value = mission.date || "";
 
+  document.getElementById("editMissionMode").value =
+    mission.missionMode || "collective";
+
+  const assigned = mission.assignedMembers || [];
+
+  document.getElementById("editAssignAllMembers").checked =
+    mission.missionMode === "individual" &&
+    window.familyMembers.every(member => assigned.includes(member.user_id));
+
+  document.querySelectorAll(".editMissionMember").forEach(box => {
+    box.checked = assigned.includes(box.value);
+    box.disabled = document.getElementById("editAssignAllMembers").checked;
+  });
+
+  toggleEditMissionRecipients();
+
   document.querySelectorAll("#editDays input").forEach(box => {
     box.checked = (mission.days || []).includes(Number(box.value));
   });
@@ -881,8 +897,7 @@ function openMissionEditor(id) {
   toggleEditDays();
   showPage("missionEditor");
 }
-
-function toggleEditDuration() {
+  function toggleEditDuration() {
   const type = document.getElementById("editType").value;
   document.getElementById("editDurationBox").classList.toggle(
     "hidden",
