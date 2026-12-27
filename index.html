@@ -297,7 +297,7 @@ render();
     .single();
 
   if (memberError || !member) {
-    errorBox.textContent = "Ce compte n'est pas rattaché à la famille.";
+    errorBox.textContent = "Erreur : " + (memberError?.message || "Aucune fiche familiale trouvée.");
     await supabaseClient.auth.signOut();
     return;
   }
