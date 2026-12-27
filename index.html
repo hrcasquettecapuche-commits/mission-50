@@ -240,6 +240,7 @@ ${window.currentMember?.role === "admin"
 }
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
+
 async function undoCompletion(missionId) {
   if (window.currentMember?.role !== "admin") {
     alert("Action réservée à l'administratrice.");
@@ -267,6 +268,8 @@ async function undoCompletion(missionId) {
 
   alert("Validation annulée. Les scores ont été actualisés.");
 }
+
+async function complete(id) {
   if (!window.currentMember) {
     alert("Connecte-toi d'abord.");
     return;
@@ -285,12 +288,15 @@ async function undoCompletion(missionId) {
     alert("Cette mission est déjà validée aujourd'hui.");
     return;
   }
-  const confirmation = confirm("La tâche « " + mission.name + " » a-t-elle bien été réalisée ?");
 
-if (!confirmation) {
-  render();
-  return;
-}
+  const confirmation = confirm(
+    "La tâche « " + mission.name + " » a-t-elle bien été réalisée ?"
+  );
+
+  if (!confirmation) {
+    render();
+    return;
+  }
 
   const { data: userData, error: userError } =
     await supabaseClient.auth.getUser();
@@ -316,10 +322,10 @@ if (!confirmation) {
   data.done[key] = true;
   data.completionOwners[key] = userData.user.id;
 
-render();
-await loadFamilyScores();
+  await loadFamilyScores();
+  render();
 
-alert("Mission validée ! Tes points sont enregistrés.");
+  alert("Mission validée ! Tes points sont enregistrés.");
 }
  async function addMission() {
   if (!window.currentMember || window.currentMember.role !== "admin") {
