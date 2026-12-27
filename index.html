@@ -338,7 +338,15 @@ function isDue(m){
 
   return ["daily", "weekly", "once"].includes(m.repeat);
 }
-function doneKey(m){return todayKey()+"_"+m.id}
+function doneKey(m) {
+  const today = todayKey();
+
+  if (m.missionMode === "individual") {
+    return today + "_" + m.id + "_" + window.currentMember.user_id;
+  }
+
+  return today + "_" + m.id;
+}
 function pointsToday(){
   const userId = window.currentMember?.user_id;
 
