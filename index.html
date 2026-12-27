@@ -450,6 +450,41 @@ function toggleDays(){
  document.getElementById("daysBox").classList.toggle("hidden",r!=="weekly");
  document.getElementById("dateBox").classList.toggle("hidden",r!=="once");
 }
+  async function editMissionTitle(id) {
+  if (window.currentMember?.role !== "admin") {
+    alert("Action réservée à Hélène.");
+    return;
+  }
+
+  const mission = data.missions.find(m => String(m.id) === String(id));
+  if (!mission) return;
+
+  const newTitle = prompt("Nouveau titre de la mission :", mission.name);
+
+  if (newTitle === null) return;
+
+  if (!newTitle.trim()) {
+    alert("Le titre ne peut pas être vide.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("missions")
+    .update({ title: newTitle.trim() })
+    .eq("id", id)
+    .eq("family_id", window.currentMember.family_id);
+
+  if (error) {
+    alert("Impossible de modifier le titre : " + error.message);
+    return;
+  }
+
+  await loadMissions();
+  renderAdminMissions();
+  render();
+
+  alert("Titre de la mission modifié !");
+}
   function renderAdminMissions() {
   const table = document.getElementById("adminMissionTable");
 
