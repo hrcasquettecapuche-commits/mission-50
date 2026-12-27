@@ -552,6 +552,30 @@ rows.forEach(row => {
     `;
   }).join("");
 }
+
+function startRealtimeScores() {
+  if (window.scoresSubscription) {
+    supabaseClient.removeChannel(window.scoresSubscription);
+  }
+
+  window.scoresSubscription = supabaseClient
+    .channel("family-scores-live")
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "mission_completions",
+        filter: "family_id=eq." + window.currentMember.family_id
+      },
+      async () => {
+        await loadCompletions();
+        await loadFamilyScores();
+        render();
+      }
+    )
+    .subscribe();
+}
   
   async function loginMission50() {
   const name = document.getElementById("loginName").value.trim().toLowerCase();
