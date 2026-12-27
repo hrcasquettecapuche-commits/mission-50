@@ -930,6 +930,23 @@ async function saveMissionEdits() {
   const duration = Number(document.getElementById("editDuration").value);
   const repeat = document.getElementById("editRepeat").value;
   const date = document.getElementById("editDate").value;
+  const missionMode = document.getElementById("editMissionMode").value;
+
+  let assignedMembers = [];
+
+  if (missionMode === "individual") {
+    const allChecked = document.getElementById("editAssignAllMembers").checked;
+
+    assignedMembers = allChecked
+      ? window.familyMembers.map(member => member.user_id)
+      : [...document.querySelectorAll(".editMissionMember:checked")]
+          .map(box => box.value);
+
+    if (!assignedMembers.length) {
+      alert("Choisis au moins un membre pour cette mission individuelle.");
+      return;
+    }
+  }
 
   const weekdays = [...document.querySelectorAll("#editDays input:checked")]
     .map(box => Number(box.value));
@@ -965,7 +982,9 @@ async function saveMissionEdits() {
       duration_minutes: type === "timer" ? duration : null,
       recurrence: repeat === "once" ? "date" : repeat,
       weekdays: repeat === "weekly" ? weekdays : [],
-      scheduled_date: repeat === "once" ? date : null
+      scheduled_date: repeat === "once" ? date : null,
+      mission_mode: missionMode,
+      assigned_members: assignedMembers
     })
     .eq("id", editingMissionId)
     .eq("family_id", window.currentMember.family_id);
@@ -982,9 +1001,9 @@ async function saveMissionEdits() {
   editingMissionId = null;
   showPage("adminMissions");
   render();
+
   alert("Mission modifiée !");
 }
-  
   function showPage(p){
   if (
   (p === "adminMissions" || p === "missionEditor") &&
