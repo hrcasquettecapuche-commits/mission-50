@@ -195,7 +195,7 @@ function pointsToday(){
  return `<div class="mission">
  <div><strong>${escapeHTML(m.name)}</strong><div class="small">${m.type==="timer"?m.duration+" min · Chronométrée":"À cocher"}</div></div>
  <span class="points">+${m.points} pts</span>
- ${m.type==="timer"?`<button ${done?"disabled":""} onclick="openTimer(${m.id})">${done?"Fait":"▶ Lancer"}</button>`:`<input style="width:24px;height:24px" type="checkbox" ${done?"checked disabled":""} onchange="complete(${m.id})">`}
+ ${m.type==="timer"?`<button ${done?"disabled":""} onclick="openTimer(${m.id})">${done?"Fait":"▶ Lancer"}</button>`:`<input style="width:24px;height:24px" type="checkbox" ${done?"checked disabled":""} onchange="complete('${m.id}')">`}
  </div>`}).join("")||"<p>Aucune mission aujourd'hui.</p>";
  document.getElementById("allMissions").innerHTML=data.missions.map(m=>`<div class="mission"><span>${escapeHTML(m.name)} · ${m.points} pts</span><button onclick="removeMission(${m.id})">Supprimer</button></div>`).join("");
  document.getElementById("historyList").innerHTML=Object.entries(data.history).sort().reverse().map(([d,p])=>`<p>${d} : <strong>${p} points</strong></p>`).join("")||"Tes résultats apparaîtront ici.";
@@ -352,7 +352,7 @@ render();
     date: row.scheduled_date
   }));
 
-  render();
+ 
 }
   async function loginMission50() {
   const name = document.getElementById("loginName").value.trim().toLowerCase();
