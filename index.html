@@ -202,8 +202,16 @@ function pointsToday(){
  <span class="points">+${m.points} pts</span>
  ${m.type==="timer"?`<button ${done?"disabled":""} onclick="openTimer(${m.id})">${done?"Fait":"▶ Lancer"}</button>`:`<input style="width:24px;height:24px" type="checkbox" ${done?"checked disabled":""} onchange="complete('${m.id}')">`}
  </div>`}).join("")||"<p>Aucune mission aujourd'hui.</p>";
- document.getElementById("allMissions").innerHTML=data.missions.map(m=>`<div class="mission"><span>${escapeHTML(m.name)} · ${m.points} pts</span><button onclick="removeMission('${m.id}')">Supprimer</button></div>`).join("");
- document.getElementById("historyList").innerHTML=Object.entries(data.history).sort().reverse().map(([d,p])=>`<p>${d} : <strong>${p} points</strong></p>`).join("")||"Tes résultats apparaîtront ici.";
+ document.getElementById("allMissions").innerHTML = data.missions.map(m => `
+  <div class="mission">
+    <span>${escapeHTML(m.name)} · ${m.points} pts</span>
+    ${window.currentMember?.role === "admin"
+      ? `<button onclick="removeMission('${m.id}')">Supprimer</button>`
+      : ""}
+  </div>
+`).join("");
+    
+    document.getElementById("historyList").innerHTML=Object.entries(data.history).sort().reverse().map(([d,p])=>`<p>${d} : <strong>${p} points</strong></p>`).join("")||"Tes résultats apparaîtront ici.";
 }
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
