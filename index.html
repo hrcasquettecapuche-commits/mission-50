@@ -105,6 +105,16 @@ h2{font-size:21px}
   <option value="Linge">🧺 Linge</option>
   <option value="Autres">🧹 Autres</option>
 </select>
+      <label>Délai avant de refaire cette mission</label>
+<select id="newCooldown">
+  <option value="0">Dès le lendemain</option>
+  <option value="2">Après 2 jours</option>
+  <option value="3">Après 3 jours</option>
+  <option value="4">Après 4 jours</option>
+  <option value="7">Après 7 jours</option>
+  <option value="14">Après 14 jours</option>
+  <option value="30">Après 30 jours</option>
+</select>
       <label>Type de mission</label>
       <select id="newType" onchange="toggleDuration()">
         <option value="check">À cocher une fois terminée</option>
@@ -183,6 +193,16 @@ h2{font-size:21px}
   <option value="Salle de bain">🚿 Salle de bain</option>
   <option value="Linge">🧺 Linge</option>
   <option value="Autres">🧹 Autres</option>
+</select>
+    <label>Délai avant de refaire cette mission</label>
+<select id="editCooldown">
+  <option value="0">Dès le lendemain</option>
+  <option value="2">Après 2 jours</option>
+  <option value="3">Après 3 jours</option>
+  <option value="4">Après 4 jours</option>
+  <option value="7">Après 7 jours</option>
+  <option value="14">Après 14 jours</option>
+  <option value="30">Après 30 jours</option>
 </select>
 
     <label>Type de mission</label>
@@ -293,13 +313,31 @@ function save(){localStorage.setItem("mission50",JSON.stringify(data))}
 function dateText(){return new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}
 document.getElementById("today").textContent=dateText();
 
+
 function isDue(m){
- let d=new Date(),day=d.getDay(),date=todayKey();
- if(m.repeat==="daily")return true;
- if(m.repeat==="weekly")return (m.days||[]).includes(day);
- if(m.repeat==="once")return m.date===date;
+ let d = new Date();
+ let day = d.getDay();
+ let date = todayKey();
+
+ if(m.repeat === "once" && m.date !== date) return false;
+ if(m.repeat === "weekly" && !(m.days || []).includes(day)) return false;
+
+ const completions = data.completionDates?.[m.id] || [];
+ if(completions.length > 0 && (m.cooldown || 0) > 0){
+   const lastDate = new Date(completions[completions.length - 1] + "T00:00:00");
+   const nextDate = new Date(lastDate);
+   nextDate.setDate(nextDate.getDate() + m.cooldown);
+
+   if(d < nextDate) return false;
+ }
+
+ if(m.repeat === "daily" || m.repeat === "weekly" || m.repeat === "once"){
+   return true;
+ }
+
  return false;
 }
+
 function doneKey(m){return todayKey()+"_"+m.id}
 function pointsToday(){
   const userId = window.currentMember?.user_id;
@@ -484,6 +522,7 @@ async function complete(id) {
   const points = Number(document.getElementById("newPoints").value);
   const type = document.getElementById("newType").value;
    const category = document.getElementById("newCategory").value;
+   const cooldown = Number(document.getElementById("newCooldown").value);
   const repeat = document.getElementById("newRepeat").value;
 
   if (!name || points < 1) {
@@ -521,6 +560,7 @@ async function complete(id) {
     title: name,
     points: points,
     category: category,
+    cooldown_days: cooldown,
     mission_type: type,
     duration_minutes: duration,
     recurrence: repeat === "once" ? "date" : repeat,
@@ -661,6 +701,7 @@ function openMissionEditor(id) {
   document.getElementById("editName").value = mission.name;
   document.getElementById("editPoints").value = mission.points;
   document.getElementById("editCategory").value = mission.category || "Autres";
+  document.getElementById("editCooldown").value = mission.cooldown || 0;
   document.getElementById("editType").value = mission.type;
   document.getElementById("editDuration").value = mission.duration || "";
   document.getElementById("editRepeat").value = mission.repeat;
@@ -738,6 +779,7 @@ async function saveMissionEdits() {
       title: title,
       points: points,
       category: document.getElementById("editCategory").value,
+      cooldown_days: Number(document.getElementById("editCooldown").value),
       mission_type: type,
       duration_minutes: type === "timer" ? duration : null,
       recurrence: repeat === "once" ? "date" : repeat,
@@ -883,7 +925,8 @@ function stopTimer(){
  document.getElementById("timerButton").textContent="Reprendre";
 }
 render();
-  async function loadCompletions() {
+  
+async function loadCompletions() {
   const { data: userData } = await supabaseClient.auth.getUser();
   const user = userData.user;
 
@@ -891,25 +934,34 @@ render();
 
   const { data: rows, error } = await supabaseClient
     .from("mission_completions")
-    .select("mission_id, points_awarded, user_id")
+    .select("mission_id, points_awarded, user_id, completed_on")
     .eq("family_id", window.currentMember.family_id)
-    
-    .eq("completed_on", todayKey());
+    .order("completed_on", { ascending: true });
 
   if (error) {
     alert("Erreur lors du chargement des points : " + error.message);
     return;
   }
 
- data.done = {};
-data.completionOwners = {};
+  data.done = {};
+  data.completionOwners = {};
+  data.completionDates = {};
 
-rows.forEach(row => {
-  const key = todayKey() + "_" + row.mission_id;
-  data.done[key] = true;
-  data.completionOwners[key] = row.user_id;
-});
+  rows.forEach(row => {
+    if (!data.completionDates[row.mission_id]) {
+      data.completionDates[row.mission_id] = [];
+    }
+
+    data.completionDates[row.mission_id].push(row.completed_on);
+
+    if (row.completed_on === todayKey()) {
+      const key = todayKey() + "_" + row.mission_id;
+      data.done[key] = true;
+      data.completionOwners[key] = row.user_id;
+    }
+  });
 }
+
   async function loadMissions() {
   const { data: rows, error } = await supabaseClient
     .from("missions")
@@ -929,6 +981,7 @@ rows.forEach(row => {
     points: row.points,
     type: row.mission_type,
     duration: row.duration_minutes,
+    cooldown: row.cooldown_days || 0,
     repeat: row.recurrence === "date" ? "once" : row.recurrence,
     days: row.weekdays,
     date: row.scheduled_date,
