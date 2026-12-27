@@ -589,7 +589,7 @@ rows.forEach(row => {
 
   const { data: member, error: memberError } = await supabaseClient
     .from("family_members")
-    .select("display_name, role, family_id")
+    .select("user_id, display_name, role, family_id")
     .eq("user_id", data.user.id)
     .single();
 
