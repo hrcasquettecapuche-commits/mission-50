@@ -255,27 +255,76 @@ await loadFamilyScores();
 
 alert("Mission validée ! Tes points sont enregistrés.");
 }
-  function addMission(){
- let name=document.getElementById("newName").value.trim();
- let points=Number(document.getElementById("newPoints").value);
- let type=document.getElementById("newType").value;
- let repeat=document.getElementById("newRepeat").value;
- if(!name||points<1){alert("Indique un nom et un nombre de points valide.");return}
- let m={id:Date.now(),name,points,type,repeat};
- if(type==="timer")m.duration=Math.max(1,Number(document.getElementById("newDuration").value)||10);
- if(repeat==="weekly"){
- m.days=[...document.querySelectorAll("#days input:checked")].map(x=>Number(x.value));
- if(!m.days.length){alert("Choisis au moins un jour.");return}
- }
- if(repeat==="once"){
- m.date=document.getElementById("newDate").value;
- if(!m.date){alert("Choisis une date.");return}
- }
- data.missions.push(m);save();render();
- document.getElementById("newName").value="";
- showPage("home");
+ async function addMission() {
+  if (!window.currentMember || window.currentMember.role !== "admin") {
+    alert("Seule Hélène peut créer des missions.");
+    return;
+  }
+
+  const name = document.getElementById("newName").value.trim();
+  const points = Number(document.getElementById("newPoints").value);
+  const type = document.getElementById("newType").value;
+  const repeat = document.getElementById("newRepeat").value;
+
+  if (!name || points < 1) {
+    alert("Indique un nom et un nombre de points valide.");
+    return;
+  }
+
+  let weekdays = [];
+  let scheduledDate = null;
+
+  if (repeat === "weekly") {
+    weekdays = [...document.querySelectorAll("#days input:checked")]
+      .map(x => Number(x.value));
+
+    if (!weekdays.length) {
+      alert("Choisis au moins un jour.");
+      return;
+    }
+  }
+
+  if (repeat === "once") {
+    scheduledDate = document.getElementById("newDate").value;
+    if (!scheduledDate) {
+      alert("Choisis une date.");
+      return;
+    }
+  }
+
+  const duration = type === "timer"
+    ? Math.max(1, Number(document.getElementById("newDuration").value) || 10)
+    : null;
+
+  const { error } = await supabaseClient.from("missions").insert({
+    family_id: window.currentMember.family_id,
+    title: name,
+    points: points,
+    mission_type: type,
+    duration_minutes: duration,
+    recurrence: repeat === "once" ? "date" : repeat,
+    weekdays: weekdays,
+    scheduled_date: scheduledDate,
+    assigned_to: null,
+    active: true,
+    created_by: (await supabaseClient.auth.getUser()).data.user.id
+  });
+
+  if (error) {
+    alert("Impossible de créer la mission : " + error.message);
+    return;
+  }
+
+  document.getElementById("newName").value = "";
+  await loadMissions();
+  await loadFamilyScores();
+  render();
+  showPage("home");
+
+  alert("Mission ajoutée pour toute la famille !");
 }
-function removeMission(id){
+  
+  function removeMission(id){
  if(confirm("Supprimer cette mission ?")){
  data.missions=data.missions.filter(m=>m.id!==id);save();render();
  }}
