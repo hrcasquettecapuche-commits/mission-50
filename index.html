@@ -96,7 +96,15 @@ h2{font-size:21px}
       <label>Nombre de points</label>
       
       <input id="newPoints" type="number" min="1" value="10">
-
+<label>Thème de la mission</label>
+<select id="newCategory">
+  <option value="Cuisine">🍳 Cuisine</option>
+  <option value="Chambre">🛏️ Chambre</option>
+  <option value="Salon">🛋️ Salon</option>
+  <option value="Salle de bain">🚿 Salle de bain</option>
+  <option value="Linge">🧺 Linge</option>
+  <option value="Autres">🧹 Autres</option>
+</select>
       <label>Type de mission</label>
       <select id="newType" onchange="toggleDuration()">
         <option value="check">À cocher une fois terminée</option>
@@ -447,6 +455,7 @@ async function complete(id) {
   const name = document.getElementById("newName").value.trim();
   const points = Number(document.getElementById("newPoints").value);
   const type = document.getElementById("newType").value;
+   const category = document.getElementById("newCategory").value;
   const repeat = document.getElementById("newRepeat").value;
 
   if (!name || points < 1) {
@@ -483,6 +492,7 @@ async function complete(id) {
     family_id: window.currentMember.family_id,
     title: name,
     points: points,
+    category: category,
     mission_type: type,
     duration_minutes: duration,
     recurrence: repeat === "once" ? "date" : repeat,
