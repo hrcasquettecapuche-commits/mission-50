@@ -581,7 +581,7 @@ function toggleDays(){
     return;
   }
 
-  ["home","missions","history","timer","adminMissions"].forEach(x => {
+  ["home","missions","history","timer","adminMissions","missionEditor"].forEach(x => {
     document.getElementById(x).classList.toggle("hidden", x !== p);
   });
 
