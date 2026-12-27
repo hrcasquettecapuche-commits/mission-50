@@ -892,7 +892,7 @@ rows.forEach(row => {
     duration: row.duration_minutes,
     repeat: row.recurrence === "date" ? "once" : row.recurrence,
     days: row.weekdays,
-    date: row.scheduled_date
+    date: row.scheduled_date,
     category: row.category || "Autres"
   }));
 
