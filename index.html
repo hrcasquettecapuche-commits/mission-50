@@ -619,13 +619,30 @@ function toggleAllMembers() {
   const name = document.getElementById("newName").value.trim();
   const points = Number(document.getElementById("newPoints").value);
   const type = document.getElementById("newType").value;
-   const category = document.getElementById("newCategory").value;
-   const cooldown = Number(document.getElementById("newCooldown").value);
+  const category = document.getElementById("newCategory").value;
+  const cooldown = Number(document.getElementById("newCooldown").value);
   const repeat = document.getElementById("newRepeat").value;
+  const missionMode = document.getElementById("newMissionMode").value;
 
   if (!name || points < 1) {
     alert("Indique un nom et un nombre de points valide.");
     return;
+  }
+
+  let assignedMembers = [];
+
+  if (missionMode === "individual") {
+    const allChecked = document.getElementById("assignAllMembers").checked;
+
+    assignedMembers = allChecked
+      ? window.familyMembers.map(member => member.user_id)
+      : [...document.querySelectorAll(".missionMember:checked")]
+          .map(checkbox => checkbox.value);
+
+    if (!assignedMembers.length) {
+      alert("Choisis au moins un membre pour cette mission individuelle.");
+      return;
+    }
   }
 
   let weekdays = [];
@@ -653,6 +670,8 @@ function toggleAllMembers() {
     ? Math.max(1, Number(document.getElementById("newDuration").value) || 10)
     : null;
 
+  const { data: userData } = await supabaseClient.auth.getUser();
+
   const { error } = await supabaseClient.from("missions").insert({
     family_id: window.currentMember.family_id,
     title: name,
@@ -665,8 +684,10 @@ function toggleAllMembers() {
     weekdays: weekdays,
     scheduled_date: scheduledDate,
     assigned_to: null,
+    mission_mode: missionMode,
+    assigned_members: assignedMembers,
     active: true,
-    created_by: (await supabaseClient.auth.getUser()).data.user.id
+    created_by: userData.user.id
   });
 
   if (error) {
@@ -675,14 +696,24 @@ function toggleAllMembers() {
   }
 
   document.getElementById("newName").value = "";
+  document.getElementById("newMissionMode").value = "collective";
+  document.getElementById("assignAllMembers").checked = false;
+
+  document.querySelectorAll(".missionMember").forEach(checkbox => {
+    checkbox.checked = false;
+    checkbox.disabled = false;
+  });
+
+  toggleMissionRecipients();
+
   await loadMissions();
+  await loadCompletions();
   await loadFamilyScores();
   render();
   showPage("home");
 
-  alert("Mission ajoutée pour toute la famille !");
+  alert("Mission ajoutée !");
 }
-  
 async function removeMission(id) {
   if (!window.currentMember || window.currentMember.role !== "admin") {
     alert("Seule Hélène peut supprimer une mission.");
