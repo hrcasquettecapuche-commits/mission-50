@@ -148,7 +148,7 @@ h2{font-size:21px}
             <th style="padding:10px">Mission</th>
             <th style="padding:10px">Points</th>
             <th style="padding:10px">Type</th>
-            <th style="padding:10px">Actions</th>
+            <th style="padding:8px;min-width:145px">Actions</th>
           </tr>
         </thead>
         <tbody id="adminMissionTable"></tbody>
@@ -499,8 +499,10 @@ function toggleDays(){
       <td style="padding:10px">${m.points} pts</td>
       <td style="padding:10px">${m.type === "timer" ? "Chronométrée" : "À cocher"}</td>
       <td style="padding:10px">
-        <button onclick="editMissionTitle('${m.id}')">Modifier</button>
-        <button onclick="removeMission('${m.id}')">Supprimer</button>
+        <button style="padding:8px;font-size:12px;margin:3px"
+  onclick="editMissionTitle('${m.id}')">Modifier</button>
+<button style="padding:8px;font-size:12px;margin:3px"
+  onclick="removeMission('${m.id}')">Supprimer</button>
       </td>
     </tr>
   `).join("") || `
