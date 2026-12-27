@@ -595,7 +595,21 @@ async function complete(id) {
 
   alert("Mission validée ! " + result.points + " points enregistrés.");
 }
-  
+  function toggleMissionRecipients() {
+  const mode = document.getElementById("newMissionMode").value;
+  const box = document.getElementById("missionRecipientsBox");
+
+  box.classList.toggle("hidden", mode !== "individual");
+}
+
+function toggleAllMembers() {
+  const allChecked = document.getElementById("assignAllMembers").checked;
+
+  document.querySelectorAll(".missionMember").forEach(checkbox => {
+    checkbox.checked = !allChecked && checkbox.checked;
+    checkbox.disabled = allChecked;
+  });
+}
   async function addMission() {
   if (!window.currentMember || window.currentMember.role !== "admin") {
     alert("Seule Hélène peut créer des missions.");
