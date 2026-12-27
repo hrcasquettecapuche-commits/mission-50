@@ -565,8 +565,7 @@ function startRealtimeScores() {
       {
         event: "*",
         schema: "public",
-        table: "mission_completions",
-        filter: "family_id=eq." + window.currentMember.family_id
+        table: "mission_completions"
       },
       async () => {
         await loadCompletions();
