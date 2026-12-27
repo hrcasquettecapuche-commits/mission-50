@@ -745,7 +745,26 @@ function openTimer(id){
 function updateClock(){
  document.getElementById("clock").textContent=Math.floor(seconds/60).toString().padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
 }
-function startTimer(){
+  let timerAudioContext = null;
+
+async function enableTimerSound() {
+  const AudioContextClass =
+    window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContextClass) {
+    return;
+  }
+
+  if (!timerAudioContext) {
+    timerAudioContext = new AudioContextClass();
+  }
+
+  if (timerAudioContext.state === "suspended") {
+    await timerAudioContext.resume();
+  }
+}
+async function startTimer(){
+  await enableTimerSound();
  if(timerInterval)return;
 
  document.getElementById("timerButton").textContent="En cours…";
@@ -764,27 +783,31 @@ function startTimer(){
    }
  },1000);
 }
-  function playTimerSound() {
-  const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+ function playTimerSound() {
+  if (!timerAudioContext || timerAudioContext.state !== "running") {
+    return;
+  }
 
-  function beep(frequency, startTime) {
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
+  function beep(frequency, delay) {
+    const oscillator = timerAudioContext.createOscillator();
+    const gain = timerAudioContext.createGain();
 
     oscillator.frequency.value = frequency;
     oscillator.connect(gain);
-    gain.connect(audioContext.destination);
+    gain.connect(timerAudioContext.destination);
 
-    gain.gain.setValueAtTime(0.3, startTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.4);
+    const start = timerAudioContext.currentTime + delay;
 
-    oscillator.start(startTime);
-    oscillator.stop(startTime + 0.4);
+    gain.gain.setValueAtTime(0.3, start);
+    gain.gain.exponentialRampToValueAtTime(0.01, start + 0.4);
+
+    oscillator.start(start);
+    oscillator.stop(start + 0.4);
   }
 
-  beep(880, audioContext.currentTime);
-  beep(660, audioContext.currentTime + 0.45);
-  beep(880, audioContext.currentTime + 0.9);
+  beep(880, 0);
+  beep(660, 0.45);
+  beep(880, 0.9);
 }
   async function validateTimerMission(answer) {
   const missionId = window.currentTimerMissionId;
