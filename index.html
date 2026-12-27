@@ -256,6 +256,12 @@ async function complete(id) {
     alert("Cette mission est déjà validée aujourd'hui.");
     return;
   }
+  const confirmation = confirm("La tâche « " + mission.name + " » a-t-elle bien été réalisée ?");
+
+if (!confirmation) {
+  render();
+  return;
+}
 
   const { data: userData, error: userError } =
     await supabaseClient.auth.getUser();
