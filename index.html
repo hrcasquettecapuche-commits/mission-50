@@ -285,6 +285,7 @@ if (!confirmation) {
   }
 
   data.done[key] = true;
+  data.completionOwners[key] = userData.user.id;
 
 render();
 await loadFamilyScores();
