@@ -544,13 +544,6 @@ async function complete(id) {
     return;
   }
 
-  const key = todayKey() + "_" + mission.id;
-
-  if (data.done[key]) {
-    alert("Cette mission est déjà validée aujourd'hui.");
-    return;
-  }
-
   const confirmation = confirm(
     "La tâche « " + mission.name + " » a-t-elle bien été réalisée ?"
   );
@@ -560,36 +553,26 @@ async function complete(id) {
     return;
   }
 
-  const { data: userData, error: userError } =
-    await supabaseClient.auth.getUser();
-
-  if (userError || !userData.user) {
-    alert("Connexion expirée. Reconnecte-toi.");
-    return;
-  }
-
-  const { error } = await supabaseClient
-    .from("mission_completions")
-    .insert({
-      mission_id: mission.id,
-      user_id: userData.user.id,
-      completed_on: todayKey()
-    });
+  const { data: result, error } = await supabaseClient.rpc(
+    "complete_mission",
+    { p_mission_id: mission.id }
+  );
 
   if (error) {
-    alert("Impossible d'enregistrer : " + error.message);
+    alert("Impossible de valider la mission : " + error.message);
+    await loadCompletions();
+    render();
     return;
   }
 
-  data.done[key] = true;
-  data.completionOwners[key] = userData.user.id;
-
+  await loadCompletions();
   await loadFamilyScores();
   render();
 
-  alert("Mission validée ! Tes points sont enregistrés.");
+  alert("Mission validée ! " + result.points + " points enregistrés.");
 }
- async function addMission() {
+  
+  async function addMission() {
   if (!window.currentMember || window.currentMember.role !== "admin") {
     alert("Seule Hélène peut créer des missions.");
     return;
