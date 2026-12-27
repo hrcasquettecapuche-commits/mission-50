@@ -314,30 +314,30 @@ function dateText(){return new Date().toLocaleDateString("fr-FR",{weekday:"long"
 document.getElementById("today").textContent=dateText();
 
 
+
 function isDue(m){
- let d = new Date();
- let day = d.getDay();
- let date = todayKey();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
 
- if(m.repeat === "once" && m.date !== date) return false;
- if(m.repeat === "weekly" && !(m.days || []).includes(day)) return false;
+  const day = today.getDay();
+  const date = todayKey();
 
- const completions = data.completionDates?.[m.id] || [];
- if(completions.length > 0 && (m.cooldown || 0) > 0){
-   const lastDate = new Date(completions[completions.length - 1] + "T00:00:00");
-   const nextDate = new Date(lastDate);
-   nextDate.setDate(nextDate.getDate() + m.cooldown);
+  if(m.repeat === "once" && m.date !== date) return false;
+  if(m.repeat === "weekly" && !(m.days || []).includes(day)) return false;
 
-   if(d < nextDate) return false;
- }
+  const completions = data.completionDates?.[m.id] || [];
 
- if(m.repeat === "daily" || m.repeat === "weekly" || m.repeat === "once"){
-   return true;
- }
+  if(completions.length > 0 && (m.cooldown || 0) > 0){
+    const lastDate = new Date(completions[completions.length - 1] + "T00:00:00");
+    const nextDate = new Date(lastDate);
 
- return false;
+    nextDate.setDate(nextDate.getDate() + m.cooldown);
+
+    if(today < nextDate) return false;
+  }
+
+  return ["daily", "weekly", "once"].includes(m.repeat);
 }
-
 function doneKey(m){return todayKey()+"_"+m.id}
 function pointsToday(){
   const userId = window.currentMember?.user_id;
