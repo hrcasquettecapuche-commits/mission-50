@@ -228,6 +228,9 @@ let completedMissions = list.filter(m => data.done[doneKey(m)]);
       <div>
         <strong>${escapeHTML(m.name)}</strong>
         <div class="small">✓ Terminée par ${escapeHTML(name)}</div>
+${window.currentMember?.role === "admin"
+  ? `<button onclick="undoCompletion('${m.id}')">Annuler la validation</button>`
+  : ""}
       </div>
       <span class="points">+${m.points} pts</span>
     </div>`;
@@ -237,7 +240,33 @@ let completedMissions = list.filter(m => data.done[doneKey(m)]);
 }
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
-async function complete(id) {
+async function undoCompletion(missionId) {
+  if (window.currentMember?.role !== "admin") {
+    alert("Action réservée à l'administratrice.");
+    return;
+  }
+
+  if (!confirm("Annuler cette validation et retirer les points gagnés ?")) {
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("mission_completions")
+    .delete()
+    .eq("mission_id", missionId)
+    .eq("completed_on", todayKey());
+
+  if (error) {
+    alert("Impossible d'annuler : " + error.message);
+    return;
+  }
+
+  await loadCompletions();
+  await loadFamilyScores();
+  render();
+
+  alert("Validation annulée. Les scores ont été actualisés.");
+}
   if (!window.currentMember) {
     alert("Connecte-toi d'abord.");
     return;
