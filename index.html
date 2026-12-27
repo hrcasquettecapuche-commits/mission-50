@@ -624,6 +624,71 @@ function toggleEditDays() {
     repeat !== "once"
   );
 }
+async function saveMissionEdits() {
+  if (!editingMissionId) {
+    alert("Aucune mission sélectionnée.");
+    return;
+  }
+
+  const title = document.getElementById("editName").value.trim();
+  const points = Number(document.getElementById("editPoints").value);
+  const type = document.getElementById("editType").value;
+  const duration = Number(document.getElementById("editDuration").value);
+  const repeat = document.getElementById("editRepeat").value;
+  const date = document.getElementById("editDate").value;
+
+  const weekdays = [...document.querySelectorAll("#editDays input:checked")]
+    .map(box => Number(box.value));
+
+  if (!title || !Number.isInteger(points) || points <= 0) {
+    alert("Vérifie le titre et le nombre de points.");
+    return;
+  }
+
+  if (type === "timer" && (!Number.isInteger(duration) || duration <= 0)) {
+    alert("Indique une durée valide en minutes.");
+    return;
+  }
+
+  if (repeat === "weekly" && weekdays.length === 0) {
+    alert("Choisis au moins un jour de la semaine.");
+    return;
+  }
+
+  if (repeat === "once" && !date) {
+    alert("Choisis une date pour cette mission.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("missions")
+    .update({
+      title: title,
+      points: points,
+      mission_type: type,
+      duration_minutes: type === "timer" ? duration : null,
+      recurrence: repeat === "once" ? "date" : repeat,
+      weekdays: repeat === "weekly" ? weekdays : [],
+      scheduled_date: repeat === "once" ? date : null
+    })
+    .eq("id", editingMissionId)
+    .eq("family_id", window.currentMember.family_id);
+
+  if (error) {
+    alert("Erreur lors de l'enregistrement : " + error.message);
+    return;
+  }
+
+  await loadMissions();
+  await loadCompletions();
+  await loadFamilyScores();
+
+  editingMissionId = null;
+  showPage("adminMissions");
+  render();
+  alert("Mission modifiée !");
+}
+  
   function showPage(p){
   if (
   (p === "adminMissions" || p === "missionEditor") &&
