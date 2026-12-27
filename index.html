@@ -82,7 +82,7 @@ h2{font-size:21px}
 
     <h2>Mes missions</h2>
     <div id="missionList"></div>
-    <button class="primary" onclick="showPage('missions')">+ Créer une mission</button>
+    <button id="createMissionButton" class="primary hidden" onclick="showPage('missions')">+ Créer une mission</button>
   </section>
 
   <section id="missions" class="hidden">
@@ -502,6 +502,7 @@ render();
   }
 
  window.currentMember = member;
+    document.getElementById("createMissionButton").classList.toggle("hidden", member.role !== "admin");
 await loadMissions();
 await loadCompletions();
 await loadFamilyScores();
