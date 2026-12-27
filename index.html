@@ -60,10 +60,12 @@ h2{font-size:21px}
 
 <main>
   <nav>
-    <button onclick="showPage('home')">Aujourd'hui</button>
-    <button onclick="showPage('missions')">Missions</button>
-    <button onclick="showPage('history')">Historique</button>
-  </nav>
+  <button onclick="showPage('home')">Aujourd'hui</button>
+  <button onclick="showPage('missions')">Missions</button>
+  <button onclick="showPage('history')">Historique</button>
+  <button id="adminNavButton" class="hidden"
+    onclick="showPage('adminMissions')">Administration</button>
+</nav>
 
   <section id="home">
     <div class="card">
@@ -134,7 +136,26 @@ h2{font-size:21px}
     </div>
     <div id="allMissions"></div>
   </section>
+<section id="adminMissions" class="hidden">
+  <div class="card">
+    <h2>⚙️ Administration des missions</h2>
+    <p class="small">Gestion réservée à Hélène.</p>
 
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;text-align:left">
+        <thead>
+          <tr>
+            <th style="padding:10px">Mission</th>
+            <th style="padding:10px">Points</th>
+            <th style="padding:10px">Type</th>
+            <th style="padding:10px">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="adminMissionTable"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
   <section id="history" class="hidden">
     <div class="card">
       <h2>Mon historique</h2>
