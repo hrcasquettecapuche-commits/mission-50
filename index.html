@@ -200,24 +200,38 @@ function pointsToday(){
  document.getElementById("progress").value=Math.min(score,data.goal);
  document.getElementById("remaining").textContent=Math.max(0,data.goal-score)+" points restants";
  let list=data.missions.filter(isDue);
- document.getElementById("missionList").innerHTML=list.map(m=>{
- let done=!!data.done[doneKey(m)];
-   let completedBy = data.completionOwners?.[doneKey(m)];
-   let completedName = window.familyMembers?.find(member => member.user_id === completedBy)?.display_name || "";
- return `<div class="mission">
- <div><strong>${escapeHTML(m.name)}</strong><div class="small">${m.type==="timer"?m.duration+" min · Chronométrée":"À cocher"}</div></div>
-<span class="points">+${m.points} pts</span>
-${done && completedName ? `<div class="small" style="text-align:right">Validée par ${escapeHTML(completedName)}</div>` : ""}
- ${m.type==="timer"?`<button ${done?"disabled":""} onclick="openTimer(${m.id})">${done?"Fait":"▶ Lancer"}</button>`:`<input style="width:24px;height:24px" type="checkbox" ${done?"checked disabled":""} onchange="complete('${m.id}')">`}
- </div>`}).join("")||"<p>Aucune mission aujourd'hui.</p>";
- document.getElementById("allMissions").innerHTML = data.missions.map(m => `
-  <div class="mission">
-    <span>${escapeHTML(m.name)} · ${m.points} pts</span>
-    ${window.currentMember?.role === "admin"
-      ? `<button onclick="removeMission('${m.id}')">Supprimer</button>`
-      : ""}
-  </div>
-`).join("");
+    let availableMissions = list.filter(m => !data.done[doneKey(m)]);
+let completedMissions = list.filter(m => data.done[doneKey(m)]);
+ 
+    
+   document.getElementById("missionList").innerHTML =
+  `<h3>À faire</h3>` +
+  (availableMissions.map(m => {
+    return `<div class="mission">
+      <div>
+        <strong>${escapeHTML(m.name)}</strong>
+        <div class="small">${m.type==="timer" ? m.duration+" min · Chronométrée" : "À cocher"}</div>
+      </div>
+      <span class="points">+${m.points} pts</span>
+      ${m.type==="timer"
+        ? `<button onclick="openTimer('${m.id}')">▶ Lancer</button>`
+        : `<input style="width:24px;height:24px" type="checkbox" onchange="complete('${m.id}')">`}
+    </div>`;
+  }).join("") || "<p>Aucune mission disponible.</p>") +
+
+  `<h3>Terminées aujourd'hui</h3>` +
+  (completedMissions.map(m => {
+    const owner = data.completionOwners?.[doneKey(m)];
+    const name = window.familyMembers?.find(member => member.user_id === owner)?.display_name || "";
+
+    return `<div class="mission">
+      <div>
+        <strong>${escapeHTML(m.name)}</strong>
+        <div class="small">✓ Terminée par ${escapeHTML(name)}</div>
+      </div>
+      <span class="points">+${m.points} pts</span>
+    </div>`;
+  }).join("") || "<p>Aucune mission terminée.</p>");
     
     document.getElementById("historyList").innerHTML=Object.entries(data.history).sort().reverse().map(([d,p])=>`<p>${d} : <strong>${p} points</strong></p>`).join("")||"Tes résultats apparaîtront ici.";
 }
