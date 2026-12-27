@@ -157,8 +157,11 @@ const defaultMissions=[
  {id:3,name:"Faire mon lit",points:10,type:"check",repeat:"daily"},
  {id:4,name:"Marcher 15 minutes",points:20,type:"check",repeat:"daily"}
 ];
-let data=JSON.parse(localStorage.getItem("mission50")||"null")||{
- goal:50,missions:defaultMissions,history:{},done:{}
+let data={
+ goal:50,
+ missions:[],
+ history:{},
+ done:{}
 };
 let timerInterval=null,currentMission=null,seconds=0;
 
@@ -282,6 +285,32 @@ function stopTimer(){
  document.getElementById("timerButton").textContent="Reprendre";
 }
 render();
+  async function loadMissions() {
+  const { data: rows, error } = await supabaseClient
+    .from("missions")
+    .select("*")
+    .eq("family_id", window.currentMember.family_id)
+    .eq("active", true)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    alert("Erreur lors du chargement des missions : " + error.message);
+    return;
+  }
+
+  data.missions = rows.map(row => ({
+    id: row.id,
+    name: row.title,
+    points: row.points,
+    type: row.mission_type,
+    duration: row.duration_minutes,
+    repeat: row.recurrence === "date" ? "once" : row.recurrence,
+    days: row.weekdays,
+    date: row.scheduled_date
+  }));
+
+  render();
+}
   async function loginMission50() {
   const name = document.getElementById("loginName").value.trim().toLowerCase();
   const code = document.getElementById("loginCode").value;
@@ -330,6 +359,7 @@ render();
   }
 
   window.currentMember = member;
+    await loadMissions();
   document.getElementById("loginScreen").style.display = "none";
   errorBox.textContent = "";
 }
