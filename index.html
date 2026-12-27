@@ -327,7 +327,7 @@ function isDue(m) {
 
   const completionKey = m.missionMode === "individual"
     ? m.id + "_" + window.currentMember.user_id
-    : m.id + "_" + (data.completionOwners?.[todayKey() + "_" + m.id] || "");
+    : m.id;
 
   const completions = data.completionDates?.[completionKey] || [];
 
