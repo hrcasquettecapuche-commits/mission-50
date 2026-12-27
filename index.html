@@ -839,7 +839,21 @@ function toggleDays(){
   `;
 }
   let editingMissionId = null;
+function toggleEditMissionRecipients() {
+  const mode = document.getElementById("editMissionMode").value;
+  const box = document.getElementById("editMissionRecipientsBox");
 
+  box.classList.toggle("hidden", mode !== "individual");
+}
+
+function toggleEditAllMembers() {
+  const allChecked = document.getElementById("editAssignAllMembers").checked;
+
+  document.querySelectorAll(".editMissionMember").forEach(checkbox => {
+    checkbox.checked = !allChecked && checkbox.checked;
+    checkbox.disabled = allChecked;
+  });
+}
 function openMissionEditor(id) {
   const mission = data.missions.find(m => m.id === id);
 
