@@ -356,10 +356,15 @@ function pointsToday(){
  document.getElementById("progress").max=data.goal;
  document.getElementById("progress").value=Math.min(score,data.goal);
  document.getElementById("remaining").textContent=Math.max(0,data.goal-score)+" points restants";
- let list=data.missions.filter(isDue);
-    let availableMissions = list.filter(m => !data.done[doneKey(m)]);
-let completedMissions = list.filter(m => data.done[doneKey(m)]);
- 
+let list = data.missions.filter(isDue);
+
+let todayMissions = data.missions.filter(m =>
+  m.repeat !== "once" || m.date === todayKey()
+);
+
+let availableMissions = list.filter(m => !data.done[doneKey(m)]);
+
+let completedMissions = todayMissions.filter(m => data.done[doneKey(m)]); 
 
 const categories = ["Cuisine", "Chambre", "Salon", "Salle de bain", "Linge", "Autres"];
     const categoryStyles = {
