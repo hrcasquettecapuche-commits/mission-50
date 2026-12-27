@@ -575,6 +575,55 @@ function toggleDays(){
     <tr><td colspan="4">Aucune mission enregistrée.</td></tr>
   `;
 }
+  let editingMissionId = null;
+
+function openMissionEditor(id) {
+  const mission = data.missions.find(m => m.id === id);
+
+  if (!mission) {
+    alert("Mission introuvable.");
+    return;
+  }
+
+  editingMissionId = id;
+
+  document.getElementById("editName").value = mission.name;
+  document.getElementById("editPoints").value = mission.points;
+  document.getElementById("editType").value = mission.type;
+  document.getElementById("editDuration").value = mission.duration || "";
+  document.getElementById("editRepeat").value = mission.repeat;
+  document.getElementById("editDate").value = mission.date || "";
+
+  document.querySelectorAll("#editDays input").forEach(box => {
+    box.checked = (mission.days || []).includes(Number(box.value));
+  });
+
+  toggleEditDuration();
+  toggleEditDays();
+  showPage("missionEditor");
+}
+
+function toggleEditDuration() {
+  const type = document.getElementById("editType").value;
+  document.getElementById("editDurationBox").classList.toggle(
+    "hidden",
+    type !== "timer"
+  );
+}
+
+function toggleEditDays() {
+  const repeat = document.getElementById("editRepeat").value;
+
+  document.getElementById("editDaysBox").classList.toggle(
+    "hidden",
+    repeat !== "weekly"
+  );
+
+  document.getElementById("editDateBox").classList.toggle(
+    "hidden",
+    repeat !== "once"
+  );
+}
   function showPage(p){
   if (
   (p === "adminMissions" || p === "missionEditor") &&
