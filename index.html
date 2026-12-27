@@ -405,22 +405,61 @@ document.getElementById("missionList").innerHTML =
       `).join("");
   }).join("") || "<p>Aucune mission disponible.</p>") +
 
-  `<h3>Terminées aujourd'hui</h3>` +
-  (completedMissions.map(m => {
-    const owner = data.completionOwners?.[doneKey(m)];
-    const name = window.familyMembers?.find(member => member.user_id === owner)?.display_name || "";
+ 
+`<div style="
+  margin-top:28px;
+  padding:16px;
+  background:#EDF5EF;
+  border:1px solid #D5E5D9;
+  border-radius:16px;
+">
+  <h3 style="color:#426B50;margin:0 0 14px;">
+    ✓ Terminées aujourd'hui
+  </h3>` +
 
-    return `<div class="mission">
-      <div>
-        <strong>${escapeHTML(m.name)}</strong>
-        <div class="small">✓ Terminée par ${escapeHTML(name)}</div>
-        ${window.currentMember?.role === "admin"
-          ? `<button onclick="undoCompletion('${m.id}')">Annuler la validation</button>`
-          : ""}
+  (completedMissions.length
+    ? `<div style="background:white;border-radius:12px;padding:12px;">` +
+      completedMissions.map(m => {
+        const owner = data.completionOwners?.[doneKey(m)];
+        const name = window.familyMembers?.find(member => member.user_id === owner)?.display_name || "";
+
+        return `
+          <div style="
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:10px;
+            padding:10px 0;
+            border-bottom:1px solid #E8EEE9;
+          ">
+            <div style="flex:1;">
+              <strong>${escapeHTML(m.name)}</strong>
+              <div class="small">✓ ${escapeHTML(name)}</div>
+              ${window.currentMember?.role === "admin"
+                ? `<button onclick="undoCompletion('${m.id}')">Annuler</button>`
+                : ""}
+            </div>
+            <strong style="color:#477A55;white-space:nowrap;">
+              +${m.points} pts
+            </strong>
+          </div>`;
+      }).join("") +
+
+      `<div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        padding-top:14px;
+        font-weight:bold;
+        color:#426B50;
+      ">
+        <span>Total des points gagnés</span>
+        <span>${completedMissions.reduce((total,m) => total + m.points,0)} pts</span>
       </div>
-      <span class="points">+${m.points} pts</span>
-    </div>`;
-  }).join("") || "<p>Aucune mission terminée.</p>");
+    </div>`
+    : `<p style="color:#66816D;">Aucune mission terminée pour le moment.</p>`) +
+
+  `</div>`;
 
 document.getElementById("historyList").innerHTML =
   Object.entries(data.history).sort().reverse()
