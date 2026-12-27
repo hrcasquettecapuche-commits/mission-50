@@ -298,6 +298,7 @@ render();
 
   if (memberError || !member) {
     errorBox.textContent = "Erreur : " + (memberError?.message || "Aucune fiche familiale trouvée.");
+    
     await supabaseClient.auth.signOut();
     return;
   }
