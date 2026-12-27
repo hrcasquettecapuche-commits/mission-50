@@ -1006,7 +1006,7 @@ async function loadCompletions() {
   });
 }
 
-  async function loadMissions() {
+async function loadMissions() {
   const { data: rows, error } = await supabaseClient
     .from("missions")
     .select("*")
@@ -1029,11 +1029,14 @@ async function loadCompletions() {
     repeat: row.recurrence === "date" ? "once" : row.recurrence,
     days: row.weekdays,
     date: row.scheduled_date,
-    category: row.category || "Autres"
+    category: row.category || "Autres",
+    missionMode: row.mission_mode || "collective",
+    assignedMembers: row.assigned_members || []
   }));
 
- 
+  render();
 }
+
 
   async function loadFamilyScores() {
   const familyId = window.currentMember.family_id;
