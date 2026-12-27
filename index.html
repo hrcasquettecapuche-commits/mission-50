@@ -576,10 +576,13 @@ function toggleDays(){
   `;
 }
   function showPage(p){
-  if (p === "adminMissions" && window.currentMember?.role !== "admin") {
-    alert("Accès réservé à l'administratrice.");
-    return;
-  }
+  if (
+  (p === "adminMissions" || p === "missionEditor") &&
+  window.currentMember?.role !== "admin"
+) {
+  alert("Accès réservé à l'administratrice.");
+  return;
+}
 
   ["home","missions","history","timer","adminMissions","missionEditor"].forEach(x => {
     document.getElementById(x).classList.toggle("hidden", x !== p);
