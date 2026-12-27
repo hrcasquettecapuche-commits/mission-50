@@ -208,7 +208,30 @@ h2{font-size:21px}
     <input id="editName" type="text">
 
     <label>Nombre de points</label>
-    <input id="editPoints" type="number" min="1">
+<input id="editPoints" type="number" min="1">
+
+<label>Nature de la mission</label>
+<select id="editMissionMode" onchange="toggleEditMissionRecipients()">
+  <option value="collective">Collective – une seule validation pour tous</option>
+  <option value="individual">Individuelle – chacun gagne ses points</option>
+</select>
+
+<div id="editMissionRecipientsBox" class="hidden">
+  <label>Qui doit réaliser cette mission ?</label>
+
+  <label>
+    <input type="checkbox" id="editAssignAllMembers" onchange="toggleEditAllMembers()">
+    Toute la famille
+  </label>
+
+  <div id="editIndividualMembers">
+    <label><input type="checkbox" class="editMissionMember" value="e44310da-fe30-4c54-adef-62872ad57a74"> Adam</label>
+    <label><input type="checkbox" class="editMissionMember" value="6a233257-2d95-4df3-b0fd-d858bb34ecc2"> Chloé</label>
+    <label><input type="checkbox" class="editMissionMember" value="75ca3139-cc15-45d4-80f9-4896b3bb223d"> Emy</label>
+    <label><input type="checkbox" class="editMissionMember" value="cc5ec557-9bbd-477e-8d04-1e0d754a43bb"> Hélène</label>
+    <label><input type="checkbox" class="editMissionMember" value="6922be11-ada0-4abe-9f3d-fb83123e6a37"> Roland</label>
+  </div>
+</div>
     <label>Thème de la mission</label>
 <select id="editCategory">
   <option value="Cuisine">🍳 Cuisine</option>
