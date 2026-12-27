@@ -202,9 +202,12 @@ function pointsToday(){
  let list=data.missions.filter(isDue);
  document.getElementById("missionList").innerHTML=list.map(m=>{
  let done=!!data.done[doneKey(m)];
+   let completedBy = data.completionOwners?.[doneKey(m)];
+   let completedName = window.familyMembers?.find(member => member.user_id === completedBy)?.display_name || "";
  return `<div class="mission">
  <div><strong>${escapeHTML(m.name)}</strong><div class="small">${m.type==="timer"?m.duration+" min · Chronométrée":"À cocher"}</div></div>
- <span class="points">+${m.points} pts</span>
+<span class="points">+${m.points} pts</span>
+${done && completedName ? `<div class="small" style="text-align:right">Validée par ${escapeHTML(completedName)}</div>` : ""}
  ${m.type==="timer"?`<button ${done?"disabled":""} onclick="openTimer(${m.id})">${done?"Fait":"▶ Lancer"}</button>`:`<input style="width:24px;height:24px" type="checkbox" ${done?"checked disabled":""} onchange="complete('${m.id}')">`}
  </div>`}).join("")||"<p>Aucune mission aujourd'hui.</p>";
  document.getElementById("allMissions").innerHTML = data.missions.map(m => `
@@ -461,6 +464,7 @@ rows.forEach(row => {
     alert("Erreur de chargement des membres : " + membersError.message);
     return;
   }
+    window.familyMembers = members;
 
   const { data: completions, error: completionsError } = await supabaseClient
     .from("mission_completions")
