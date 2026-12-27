@@ -183,8 +183,13 @@ function isDue(m){
 }
 function doneKey(m){return todayKey()+"_"+m.id}
 function pointsToday(){
+  const userId = window.currentMember?.user_id;
+
   return data.missions
-    .filter(m => data.done[todayKey()+"_"+m.id])
+    .filter(m => {
+      const key = todayKey() + "_" + m.id;
+      return data.done[key] && data.completionOwners?.[key] === userId;
+    })
     .reduce((total, mission) => total + mission.points, 0);
 }
   function render(){
@@ -398,7 +403,7 @@ render();
 
   const { data: rows, error } = await supabaseClient
     .from("mission_completions")
-    .select("mission_id, points_awarded")
+    .select("mission_id, points_awarded, user_id")
     .eq("family_id", window.currentMember.family_id)
     
     .eq("completed_on", todayKey());
@@ -408,11 +413,14 @@ render();
     return;
   }
 
-  data.done = {};
+ data.done = {};
+data.completionOwners = {};
 
-  rows.forEach(row => {
-    data.done[todayKey() + "_" + row.mission_id] = true;
-  });
+rows.forEach(row => {
+  const key = todayKey() + "_" + row.mission_id;
+  data.done[key] = true;
+  data.completionOwners[key] = row.user_id;
+});
 }
   async function loadMissions() {
   const { data: rows, error } = await supabaseClient
