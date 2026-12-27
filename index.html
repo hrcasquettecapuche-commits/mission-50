@@ -194,13 +194,39 @@ function render(){
  document.getElementById("historyList").innerHTML=Object.entries(data.history).sort().reverse().map(([d,p])=>`<p>${d} : <strong>${p} points</strong></p>`).join("")||"Tes résultats apparaîtront ici.";
 }
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function complete(id){
- let m=data.missions.find(x=>x.id===id);
- if(!m||data.done[doneKey(m)])return;
- data.done[doneKey(m)]=true;
- data.history[todayKey()]=pointsToday();
- save();render();
+
+async function complete(id) {
+  if (!window.currentMember) {
+    alert("Connecte-toi d'abord.");
+    return;
+  }
+
+  const mission = data.missions.find(m => String(m.id) === String(id));
+
+  if (!mission) {
+    alert("Mission introuvable.");
+    return;
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+
+  const { error } = await supabaseClient
+    .from("mission_completions")
+    .insert({
+      mission_id: mission.id,
+      user_id: (await supabaseClient.auth.getUser()).data.user.id,
+      completed_on: today
+    });
+
+  if (error) {
+    alert("Impossible d'enregistrer : " + error.message);
+    return;
+  }
+
+  alert("Mission validée ! Tes points sont enregistrés.");
+  render();
 }
+  
 function addMission(){
  let name=document.getElementById("newName").value.trim();
  let points=Number(document.getElementById("newPoints").value);
