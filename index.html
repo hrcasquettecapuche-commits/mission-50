@@ -94,6 +94,15 @@ h2{font-size:21px}
       <input id="newName" placeholder="Ex : Ranger la cuisine">
 
       <label>Nombre de points</label>
+      <label>Thème de la mission</label>
+<select id="editCategory">
+  <option value="Cuisine">🍳 Cuisine</option>
+  <option value="Chambre">🛏️ Chambre</option>
+  <option value="Salon">🛋️ Salon</option>
+  <option value="Salle de bain">🚿 Salle de bain</option>
+  <option value="Linge">🧺 Linge</option>
+  <option value="Autres">🧹 Autres</option>
+</select>
       <input id="newPoints" type="number" min="1" value="10">
 
       <label>Type de mission</label>
@@ -612,6 +621,7 @@ function openMissionEditor(id) {
 
   document.getElementById("editName").value = mission.name;
   document.getElementById("editPoints").value = mission.points;
+  document.getElementById("editCategory").value = mission.category || "Autres";
   document.getElementById("editType").value = mission.type;
   document.getElementById("editDuration").value = mission.duration || "";
   document.getElementById("editRepeat").value = mission.repeat;
@@ -688,6 +698,7 @@ async function saveMissionEdits() {
     .update({
       title: title,
       points: points,
+      category: document.getElementById("editCategory").value,
       mission_type: type,
       duration_minutes: type === "timer" ? duration : null,
       recurrence: repeat === "once" ? "date" : repeat,
@@ -882,6 +893,7 @@ rows.forEach(row => {
     repeat: row.recurrence === "date" ? "once" : row.recurrence,
     days: row.weekdays,
     date: row.scheduled_date
+    category: row.category || "Autres"
   }));
 
  
