@@ -156,6 +156,63 @@ h2{font-size:21px}
     </div>
   </div>
 </section>
+
+  <section id="missionEditor" class="hidden">
+  <div class="card">
+    <h2>✏️ Gestion d'une mission</h2>
+
+    <label>Titre de la mission</label>
+    <input id="editName" type="text">
+
+    <label>Nombre de points</label>
+    <input id="editPoints" type="number" min="1">
+
+    <label>Type de mission</label>
+    <select id="editType" onchange="toggleEditDuration()">
+      <option value="check">À cocher</option>
+      <option value="timer">Avec chronomètre</option>
+    </select>
+
+    <div id="editDurationBox" class="hidden">
+      <label>Durée en minutes</label>
+      <input id="editDuration" type="number" min="1">
+    </div>
+
+    <label>Répétition</label>
+    <select id="editRepeat" onchange="toggleEditDays()">
+      <option value="daily">Tous les jours</option>
+      <option value="weekly">Certains jours</option>
+      <option value="once">Une date précise</option>
+    </select>
+
+    <div id="editDaysBox" class="hidden">
+      <label>Jours concernés</label>
+      <p id="editDays">
+        <label><input type="checkbox" value="1"> Lundi</label>
+        <label><input type="checkbox" value="2"> Mardi</label>
+        <label><input type="checkbox" value="3"> Mercredi</label>
+        <label><input type="checkbox" value="4"> Jeudi</label>
+        <label><input type="checkbox" value="5"> Vendredi</label>
+        <label><input type="checkbox" value="6"> Samedi</label>
+        <label><input type="checkbox" value="0"> Dimanche</label>
+      </p>
+    </div>
+
+    <div id="editDateBox" class="hidden">
+      <label>Date de la mission</label>
+      <input id="editDate" type="date">
+    </div>
+
+    <button class="primary" onclick="saveMissionEdits()">
+      Enregistrer les modifications
+    </button>
+
+    <button class="primary" style="background:#e5e5e5;margin-top:10px"
+      onclick="showPage('adminMissions')">
+      Retour à l'administration
+    </button>
+  </div>
+</section>
   <section id="history" class="hidden">
     <div class="card">
       <h2>Mon historique</h2>
