@@ -1520,7 +1520,7 @@ if (typeof syncSharedMenu === "function") {
  <script>
 function syncSharedMenu(activePage) {
   const member = window.currentMember;
-
+console.log("MEMBRE CONNECTÉ :", member);
   if (!member) return;
 
   const name = document.getElementById("connectedName");
