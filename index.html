@@ -1096,7 +1096,7 @@ async function saveMissionEdits() {
   ["home","missions","history","timer","adminMissions","missionEditor"].forEach(x => {
     document.getElementById(x).classList.toggle("hidden", x !== p);
   });
-
+  syncSharedMenu(p);
   if (p === "adminMissions") {
     renderAdminMissions();
   }
