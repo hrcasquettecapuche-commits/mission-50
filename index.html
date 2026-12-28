@@ -1435,6 +1435,45 @@ startRealtimeScores();
 document.getElementById("loginScreen").style.display = "none";
   errorBox.textContent = "";
 }
+
+  async function restoreSession() {
+  const { data: { session }, error } =
+    await supabaseClient.auth.getSession();
+
+  if (error || !session) {
+    document.getElementById("loginScreen").style.display = "flex";
+    return;
+  }
+
+  const { data: member, error: memberError } = await supabaseClient
+    .from("family_members")
+    .select("user_id, display_name, role, family_id")
+    .eq("user_id", session.user.id)
+    .single();
+
+  if (memberError || !member) {
+    await supabaseClient.auth.signOut();
+    document.getElementById("loginScreen").style.display = "flex";
+    return;
+  }
+
+  window.currentMember = member;
+
+  document.getElementById("createMissionButton")
+    .classList.toggle("hidden", member.role !== "admin");
+
+  document.getElementById("adminNavButton")
+    .classList.toggle("hidden", member.role !== "admin");
+
+  await loadMissions();
+  await loadCompletions();
+  await loadFamilyScores();
+
+  render();
+  startRealtimeScores();
+
+  document.getElementById("loginScreen").style.display = "none";
+}
 </script>
 </body>
 </html>
