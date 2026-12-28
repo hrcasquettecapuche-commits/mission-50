@@ -78,6 +78,7 @@ h2{font-size:21px}
     MES POINTS AUJOURD'HUI
   </div>
 
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0;">
   <div style="display:flex;align-items:baseline;gap:8px;">
     <span id="score" style="
       font-size:52px;
@@ -90,6 +91,17 @@ h2{font-size:21px}
       / <span id="goal">50</span> pts
     </span>
   </div>
+
+  <span id="goalBadge" style="
+    display:none;
+    background:#E3F0E5;
+    color:#426B50;
+    padding:6px 10px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:600;
+  ">✓ Objectif atteint !</span>
+</div>
 
   <progress id="progress" value="0" max="50"
     style="width:100%;height:9px;margin-top:22px;">
@@ -459,11 +471,20 @@ function pointsToday() {
   document.getElementById("score").textContent = score;
    document.getElementById("dailyTotal").textContent = score + " pts";
   document.getElementById("goal").textContent = data.goal;
+   const goalBadge = document.getElementById("goalBadge");
+
+if (score >= data.goal) {
+  goalBadge.style.display = "inline-block";
+  goalBadge.textContent = "✓ Objectif atteint !";
+} else {
+  goalBadge.style.display = "none";
+}
   document.getElementById("progress").max = data.goal;
   document.getElementById("progress").value = Math.min(score, data.goal);
   document.getElementById("remaining").textContent =
-    Math.max(0, data.goal - score) + " points restants";
-
+  score >= data.goal
+    ? "Bravo ! Tu as dépassé ton objectif de " + (score - data.goal) + " points !"
+    : (data.goal - score) + " points restants";
   const visibleMissions = data.missions.filter(m =>
     m.missionMode !== "individual" ||
     (m.assignedMembers || []).includes(window.currentMember.user_id)
