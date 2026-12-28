@@ -1101,6 +1101,17 @@ async function saveMissionEdits() {
     renderAdminMissions();
   }
 }
+  function openRequestedSection() {
+  const section = new URLSearchParams(window.location.search).get("section");
+
+  if (section === "missions") {
+    showPage("missions");
+  }
+
+  if (section === "adminMissions") {
+    showPage("adminMissions");
+  }
+}
 function openTimer(id){
  currentMission=data.missions.find(m=>m.id===id);
 
