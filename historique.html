@@ -114,11 +114,20 @@ const SUPABASE_KEY = "sb_publishable_zOT3Ksgaq6y15mkqrjVOOg_Hlr14C1Z";
     SUPABASE_URL,
     SUPABASE_KEY
   );
-  supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (session) {
-    afficherHistorique();
+  async function verifierSessionHistorique() {
+  const { data: { session }, error } =
+    await supabaseClient.auth.getSession();
+
+  if (error || !session) {
+    document.getElementById("historyList").textContent =
+      "Tu dois te connecter depuis la page principale.";
+    return;
   }
-});
+
+  await afficherHistorique();
+}
+
+verifierSessionHistorique();
 </script>
 </head>
 
