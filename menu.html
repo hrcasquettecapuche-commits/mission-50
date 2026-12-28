@@ -19,8 +19,8 @@
       Aujourd'hui
     </button>
 
-    <button id="navMissions" class="admin-only" onclick="window.location.href='index.html?section=missions'">
-      Missions
+  <button id="navMissions" class="admin-only" onclick="if (typeof showPage === 'function') showPage('missions'); else window.location.href='index.html?section=missions'">
+    Missions
     </button>
 
     <button id="navHistory" onclick="window.location.href='historique.html'">
