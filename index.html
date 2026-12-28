@@ -1084,7 +1084,7 @@ async function saveMissionEdits() {
 }
   function showPage(p){
   if (
-  (p === "adminMissions" || p === "missionEditor") &&
+  ["missions", "adminMissions", "missionEditor"].includes(p) &&
   window.currentMember?.role !== "admin"
 ) {
   alert("Accès réservé à l'administratrice.");
