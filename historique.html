@@ -114,6 +114,11 @@ const SUPABASE_KEY = "sb_publishable_zOT3Ksgaq6y15mkqrjVOOg_Hlr14C1Z";
     SUPABASE_URL,
     SUPABASE_KEY
   );
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (session) {
+    afficherHistorique();
+  }
+});
 </script>
 </head>
 
@@ -190,10 +195,96 @@ const SUPABASE_KEY = "sb_publishable_zOT3Ksgaq6y15mkqrjVOOg_Hlr14C1Z";
   monthSelect.addEventListener("change", afficherHistorique);
   yearSelect.addEventListener("change", afficherHistorique);
 
-  function afficherHistorique() {
+async function afficherHistorique() {
+  const month = Number(monthSelect.value);
+  const year = Number(yearSelect.value);
+
+  const firstDay = `${year}-${String(month).padStart(2, "0")}-01`;
+
+  const lastDay = new Date(year, month, 0)
+    .toISOString()
+    .slice(0, 10);
+
+  document.getElementById("historyList").textContent =
+    "Chargement de l'historique...";
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
     document.getElementById("historyList").textContent =
-      "Les données du mois sélectionné seront affichées ici.";
+      "Connecte-toi depuis la page principale pour consulter ton historique.";
+    return;
   }
+
+  const { data: member, error: memberError } = await supabaseClient
+    .from("family_members")
+    .select("family_id, user_id")
+    .eq("user_id", userData.user.id)
+    .single();
+
+  if (memberError || !member) {
+    document.getElementById("historyList").textContent =
+      "Impossible de retrouver ton compte familial.";
+    return;
+  }
+
+  const { data: rows, error } = await supabaseClient
+    .from("mission_completions")
+    .select("mission_id, points_awarded, completed_on, user_id, missions(title)")
+    .eq("family_id", member.family_id)
+    .eq("user_id", member.user_id)
+    .gte("completed_on", firstDay)
+    .lte("completed_on", lastDay)
+    .order("completed_on", { ascending: false });
+
+  if (error) {
+    document.getElementById("historyList").textContent =
+      "Erreur de chargement : " + error.message;
+    return;
+  }
+
+  const total = rows.reduce(
+    (sum, row) => sum + row.points_awarded,
+    0
+  );
+
+  document.getElementById("monthlyTotal").textContent =
+    total + " pts";
+
+  if (!rows.length) {
+    document.getElementById("historyList").textContent =
+      "Aucune mission terminée pendant ce mois.";
+    return;
+  }
+
+  const days = {};
+
+  rows.forEach(row => {
+    if (!days[row.completed_on]) {
+      days[row.completed_on] = [];
+    }
+    days[row.completed_on].push(row);
+  });
+
+  document.getElementById("historyList").innerHTML =
+    Object.entries(days).map(([date, missions]) => `
+      <div class="day">
+        <strong>${new Date(date + "T12:00:00").toLocaleDateString("fr-FR", {
+          weekday: "long",
+          day: "numeric",
+          month: "long"
+        })}</strong>
+
+        ${missions.map(mission => `
+          <div style="display:flex;justify-content:space-between;gap:10px;margin-top:12px;">
+            <span>${mission.missions?.title || "Mission"}</span>
+            <span class="points">+${mission.points_awarded} pts</span>
+          </div>
+        `).join("")}
+      </div>
+    `).join("");
+}
 </script>
 </body>
 </html>
