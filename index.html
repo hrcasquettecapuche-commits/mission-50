@@ -1486,7 +1486,7 @@ document.getElementById("loginScreen").style.display = "none";
     document.getElementById("loginScreen").style.display = "flex";
     return;
   }
-
+document.getElementById("connectedName").textContent = member.display_name;
   window.currentMember = member;
 
   document.getElementById("createMissionButton")
