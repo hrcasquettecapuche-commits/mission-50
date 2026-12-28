@@ -1526,11 +1526,9 @@ function syncSharedMenu(activePage) {
     name.textContent = member.display_name;
   }
 
-  if (member.role === "admin") {
-    document.querySelectorAll(".admin-only").forEach(button => {
-      button.classList.add("visible");
-    });
-  }
+  document.querySelectorAll(".admin-only").forEach(button => {
+  button.classList.toggle("visible", member.role === "admin");
+});
 
   document.getElementById("navToday")?.classList.toggle("active", activePage === "today" || activePage === "home");
 document.getElementById("navMissions")?.classList.toggle("active", activePage === "missions");
