@@ -1,0 +1,97 @@
+.site-header {
+  width:100%;
+  max-width:650px;
+  margin:0 auto;
+  padding:25px 20px 10px;
+  color:#243329;
+  font-family:Arial,sans-serif;
+}
+
+.header-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+
+.header-top h1 {
+  font-size:30px;
+  font-weight:bold;
+  margin:0;
+  white-space:nowrap;
+}
+
+.user-area {
+  text-align:right;
+  flex-shrink:0;
+}
+
+.user-name {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:7px;
+  font-weight:bold;
+  color:#243329;
+}
+
+.user-icon {
+  color:#2685D8;
+  font-size:23px;
+}
+
+.logout-button {
+  display:block;
+  margin-left:auto;
+  padding:5px 0;
+  border:0;
+  background:transparent;
+  color:#68776A;
+  font-size:12px;
+  font-weight:normal;
+  cursor:pointer;
+}
+
+.main-nav {
+  display:flex;
+  gap:8px;
+  margin-top:20px;
+  margin-bottom:22px;
+  flex-wrap:wrap;
+}
+
+.main-nav button {
+  flex:1;
+  padding:12px 10px;
+  border:0;
+  border-radius:13px;
+  background:#A5C4A4;
+  color:#203A29;
+  font-size:14px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.main-nav button.active {
+  background:#496E50;
+  color:white;
+}
+
+.admin-only {
+  display:none;
+}
+
+@media(max-width:480px) {
+  .header-top h1 {
+    font-size:23px;
+  }
+
+  .main-nav {
+    gap:6px;
+  }
+
+  .main-nav button {
+    font-size:12px;
+    padding:11px 6px;
+  }
+}
