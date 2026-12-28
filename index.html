@@ -52,26 +52,40 @@ h2{font-size:21px}
     <p id="loginError" style="color:#b00020"></p>
   </div>
 </div>
-<header style="position:relative;">
-  <button
-    onclick="logoutMission50()"
-    style="
-      position:absolute;
-      right:0;
-      top:0;
-      padding:8px 12px;
-      border:1px solid #DCE5DC;
-      border-radius:10px;
-      background:white;
-      color:#647567;
-      font-size:12px;
-    ">
-    Déconnexion
-  </button>
-
+<header style="
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:25px 20px 10px;
+">
   <h1>🎯 MISSION 50</h1>
-  <p id="today" class="eyebrow"></p>
+
+  <div style="text-align:right;">
+    <div style="
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      gap:7px;
+      font-weight:bold;
+      color:#243329;
+    ">
+      <span style="color:#2685D8;font-size:23px;">👤</span>
+      <span id="connectedName">Hélène</span>
+    </div>
+
+    <button onclick="logoutMission50()" style="
+      background:transparent;
+      color:#68776A;
+      padding:5px 0;
+      font-size:12px;
+      font-weight:normal;
+    ">
+      ⇥ Déconnexion
+    </button>
+  </div>
 </header>
+
+<p id="today" class="eyebrow" style="padding-left:20px;"></p>
   
 <main>
   <nav>
