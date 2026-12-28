@@ -38,7 +38,16 @@ body {
   text-align:center;
   margin:8px 0;
 }
-
+.logout-button {
+  padding:8px 12px;
+  border:1px solid #DCE5DC;
+  border-radius:10px;
+  background:white;
+  color:#647567;
+  font-size:12px;
+  cursor:pointer;
+  font-family:inherit;
+}
 
 
 .member-banner {
@@ -238,15 +247,9 @@ select {
       <span id="memberName">Chargement...</span>
     </div>
 
-    <button onclick="logoutHistorique()" style="
-      background:transparent;
-      color:#68776A;
-      padding:5px 0;
-      font-size:12px;
-      font-weight:normal;
-    ">
-      ⇥ Déconnexion
-    </button>
+    <button class="logout-button" onclick="logoutHistorique()">
+  ⇥ Déconnexion
+</button>
   </div>
 </header>
 
