@@ -457,6 +457,7 @@ function pointsToday() {
  function render() {
   let score = pointsToday();
   document.getElementById("score").textContent = score;
+   document.getElementById("dailyTotal").textContent = score + " pts";
   document.getElementById("goal").textContent = data.goal;
   document.getElementById("progress").max = data.goal;
   document.getElementById("progress").value = Math.min(score, data.goal);
