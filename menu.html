@@ -15,7 +15,7 @@
   </div>
 
   <nav class="main-nav">
-    <button id="navToday" onclick="window.location.href='index.html'">
+    <button id="navToday" onclick="if (typeof showPage === 'function') showPage('home'); else window.location.href='index.html'">
       Aujourd'hui
     </button>
 
