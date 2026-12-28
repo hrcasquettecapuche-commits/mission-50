@@ -153,5 +153,34 @@
     </section>
 
   </div>
+  <script>
+  const monthSelect = document.getElementById("month");
+  const yearSelect = document.getElementById("year");
+
+  const currentDate = new Date();
+  const currentYear = currentDate.getFullYear();
+  const currentMonth = currentDate.getMonth() + 1;
+
+  // Préparer les années disponibles
+  for (let year = currentYear; year >= currentYear - 5; year--) {
+    const option = document.createElement("option");
+    option.value = year;
+    option.textContent = year;
+    yearSelect.appendChild(option);
+  }
+
+  // Sélectionner le mois et l'année actuels
+  monthSelect.value = currentMonth;
+  yearSelect.value = currentYear;
+
+  // Réagir aux changements de sélection
+  monthSelect.addEventListener("change", afficherHistorique);
+  yearSelect.addEventListener("change", afficherHistorique);
+
+  function afficherHistorique() {
+    document.getElementById("historyList").textContent =
+      "Les données du mois sélectionné seront affichées ici.";
+  }
+</script>
 </body>
 </html>
