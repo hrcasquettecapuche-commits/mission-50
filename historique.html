@@ -1,1 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Historique – MISSION 50</title>
 
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #F5F7F2;
+      color: #263A2E;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: auto;
+    }
+
+    header {
+      text-align: center;
+      padding: 25px 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    .subtitle {
+      color: #718071;
+      margin-top: 8px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 5px 20px rgba(40,60,45,0.05);
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: #718071;
+      margin-bottom: 7px;
+    }
+
+    select {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #DCE5DC;
+      border-radius: 10px;
+      background: white;
+      font-size: 16px;
+      color: #263A2E;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .total {
+      font-size: 32px;
+      font-weight: bold;
+      color: #477A55;
+      margin-top: 8px;
+    }
+
+    .day {
+      padding: 15px 0;
+      border-bottom: 1px solid #E8EEE9;
+    }
+
+    .day:last-child {
+      border-bottom: none;
+    }
+
+    .points {
+      color: #477A55;
+      font-weight: bold;
+    }
+
+    .back {
+      display: inline-block;
+      margin-top: 10px;
+      color: #477A55;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    #historyList {
+      color: #718071;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <header>
+      <h1>📊 MON HISTORIQUE</h1>
+      <p class="subtitle">MISSION 50 – MAISON</p>
+      <a class="back" href="index.html">← Retour aux missions</a>
+    </header>
+
+    <section class="card">
+      <div class="filters">
+        <div>
+          <label for="month">MOIS</label>
+          <select id="month">
+            <option value="1">Janvier</option>
+            <option value="2">Février</option>
+            <option value="3">Mars</option>
+            <option value="4">Avril</option>
+            <option value="5">Mai</option>
+            <option value="6">Juin</option>
+            <option value="7">Juillet</option>
+            <option value="8">Août</option>
+            <option value="9">Septembre</option>
+            <option value="10">Octobre</option>
+            <option value="11">Novembre</option>
+            <option value="12">Décembre</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="year">ANNÉE</label>
+          <select id="year"></select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div>POINTS GAGNÉS SUR LE MOIS</div>
+      <div class="total" id="monthlyTotal">0 pts</div>
+    </section>
+
+    <section class="card">
+      <h3>Historique journalier</h3>
+      <div id="historyList">
+        Chargement de l'historique...
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>
