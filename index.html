@@ -1181,6 +1181,7 @@ async function loadCompletions() {
 
       data.done[key] = true;
       data.completionOwners[key] = row.user_id;
+      console.log("VALIDATION CHARGÉE :", mission.name, mission.points, key, row.user_id);
     }
   });
 }
