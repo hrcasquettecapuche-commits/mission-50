@@ -229,20 +229,37 @@ select {
 <div class="container">
 
 <header class="history-header">
-  <a class="back-button" href="index.html">← Retour</a>
-  <h1>📊 MON HISTORIQUE</h1>
-  <button class="logout-button" onclick="logoutHistorique()">
-    ⇥ Déconnexion
-  </button>
-</header>
-
-<section class="member-banner">
-  <span>👤</span>
   <div>
-    <small>CONNECTÉ EN TANT QUE</small>
-    <strong id="memberName">Chargement...</strong>
+    <h1>🎯 MISSION 50</h1>
+    <p style="margin:5px 0 0;font-size:13px;color:#718071;">
+      📊 MON HISTORIQUE
+    </p>
   </div>
-</section>
+
+  <div style="text-align:right;">
+    <div style="
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      gap:7px;
+      font-weight:bold;
+      color:#243329;
+    ">
+      <span style="color:#2685D8;font-size:23px;">👤</span>
+      <span id="memberName">Chargement...</span>
+    </div>
+
+    <button onclick="logoutHistorique()" style="
+      background:transparent;
+      color:#68776A;
+      padding:5px 0;
+      font-size:12px;
+      font-weight:normal;
+    ">
+      ⇥ Déconnexion
+    </button>
+  </div>
+</header>
 
 <section class="card filters">
   <div>
