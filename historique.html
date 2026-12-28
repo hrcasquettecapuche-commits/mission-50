@@ -318,6 +318,7 @@ const supabaseClient = window.supabase.createClient(
 );
 
 let currentMember = null;
+  window.currentMember = null;
 let familyMembers = [];
 
 const monthSelect = document.getElementById("month");
@@ -372,7 +373,12 @@ async function verifierSessionHistorique() {
   return;
 }
 
-  currentMember = member;
+currentMember = member;
+window.currentMember = member;
+
+if (typeof syncSharedMenu === "function") {
+  syncSharedMenu("history");
+}
 
   document.getElementById("memberName").textContent =
     member.display_name;
