@@ -95,3 +95,16 @@
     padding:11px 6px;
   }
 }
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.current-date {
+  font-size: 13px;
+  color: #68776A;
+  font-weight: normal;
+  padding-left: 2px;
+}
