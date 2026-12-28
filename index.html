@@ -1001,6 +1001,10 @@ function toggleEditDays() {
   );
 }
 async function saveMissionEdits() {
+  if (window.currentMember?.role !== "admin") {
+    alert("Action réservée à l'administratrice.");
+    return;
+  }
   if (!editingMissionId) {
     alert("Aucune mission sélectionnée.");
     return;
