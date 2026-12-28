@@ -1,0 +1,34 @@
+<header class="site-header">
+  <div class="header-top">
+    <h1>🎯 MISSION 50</h1>
+
+    <div class="user-area">
+      <div class="user-name">
+        <span class="user-icon">👤</span>
+        <span id="connectedName">Chargement...</span>
+      </div>
+
+      <button class="logout-button" onclick="logoutMission50()">
+        ⇥ Déconnexion
+      </button>
+    </div>
+  </div>
+
+  <nav class="main-nav">
+    <button id="navToday" onclick="window.location.href='index.html'">
+      Aujourd'hui
+    </button>
+
+    <button id="navMissions" class="admin-only" onclick="window.location.href='index.html?section=missions'">
+      Missions
+    </button>
+
+    <button id="navHistory" onclick="window.location.href='historique.html'">
+      Historique
+    </button>
+
+    <button id="navAdmin" class="admin-only" onclick="window.location.href='index.html?section=adminMissions'">
+      Administration
+    </button>
+  </nav>
+</header>
