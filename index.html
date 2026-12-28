@@ -1500,7 +1500,9 @@ if (typeof syncSharedMenu === "function") {
 
   document.getElementById("loginScreen").style.display = "none";
 }
-  async function logoutMission50() {
+
+ 
+async function logoutMission50() {
   const { error } = await supabaseClient.auth.signOut();
 
   if (error) {
@@ -1509,10 +1511,21 @@ if (typeof syncSharedMenu === "function") {
   }
 
   window.currentMember = null;
+
+  // Revenir à la liste des missions
+  document.querySelectorAll("main section").forEach(section => {
+    section.classList.add("hidden");
+  });
+
+  document.getElementById("home")?.classList.remove("hidden");
+
+  document.getElementById("createMissionButton")?.classList.add("hidden");
+
   document.getElementById("loginScreen").style.display = "flex";
   document.getElementById("loginCode").value = "";
   document.getElementById("loginName").value = "";
 }
+
 </script>
   <script>
   window.addEventListener("load", restoreSession);
