@@ -101,6 +101,144 @@
     #historyList {
       color: #718071;
     }
+    
+.history-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:22px;
+}
+
+.history-header h1 {
+  font-size:25px;
+  text-align:center;
+}
+
+.back-button,
+.logout-button {
+  background:#174F91;
+  color:white;
+  padding:10px 13px;
+  border-radius:12px;
+  text-decoration:none;
+  border:0;
+  font-weight:bold;
+  font-size:12px;
+}
+
+.member-banner {
+  display:flex;
+  align-items:center;
+  gap:15px;
+  padding:17px;
+  border-radius:18px;
+  background:#E2EEFF;
+  margin-bottom:18px;
+}
+
+.member-banner span {
+  font-size:32px;
+}
+
+.member-banner small,
+.summary-card small {
+  display:block;
+  font-size:11px;
+  color:#52647A;
+  margin-bottom:5px;
+}
+
+.member-banner strong {
+  font-size:21px;
+}
+
+.filters {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+.summary-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin-bottom:25px;
+}
+
+.summary-card {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:18px 12px;
+  border-radius:18px;
+}
+
+.summary-card.green {
+  background:#E5F4DF;
+}
+
+.summary-card span {
+  font-size:34px;
+}
+
+.summary-card strong {
+  display:block;
+  font-size:24px;
+}
+
+.history-section h2,
+.monthly-summary h2 {
+  font-size:18px;
+  margin-bottom:15px;
+}
+
+.history-section h2 {
+  background:#174F91;
+  color:white;
+  padding:14px;
+  border-radius:14px;
+}
+
+.day {
+  background:white;
+  padding:15px;
+  border:1px solid #DCE5F0;
+  border-radius:14px;
+  margin-bottom:10px;
+}
+
+.monthly-summary {
+  background:#EEE8FF;
+  padding:18px;
+  border-radius:18px;
+  margin-top:25px;
+}
+
+.monthly-summary-content {
+  background:white;
+  padding:18px;
+  border-radius:14px;
+  display:grid;
+  gap:15px;
+}
+
+.monthly-summary-content strong {
+  color:#174F91;
+  font-size:19px;
+}
+
+@media(max-width:480px) {
+  .summary-grid {
+    grid-template-columns:1fr;
+  }
+
+  .history-header h1 {
+    font-size:20px;
+  }
+}
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -132,168 +270,94 @@ verifierSessionHistorique();
 </head>
 
 <body>
+ 
+<body>
   <div class="container">
 
-    <header>
+    <header class="history-header">
+      <a class="back-button" href="index.html">← Retour</a>
       <h1>📊 MON HISTORIQUE</h1>
-      <p class="subtitle">MISSION 50 – MAISON</p>
-      <a class="back" href="index.html">← Retour aux missions</a>
+      <button class="logout-button" onclick="logoutMission50()">
+        ⇥ Déconnexion
+      </button>
     </header>
 
-    <section class="card">
-      <div class="filters">
-        <div>
-          <label for="month">MOIS</label>
-          <select id="month">
-            <option value="1">Janvier</option>
-            <option value="2">Février</option>
-            <option value="3">Mars</option>
-            <option value="4">Avril</option>
-            <option value="5">Mai</option>
-            <option value="6">Juin</option>
-            <option value="7">Juillet</option>
-            <option value="8">Août</option>
-            <option value="9">Septembre</option>
-            <option value="10">Octobre</option>
-            <option value="11">Novembre</option>
-            <option value="12">Décembre</option>
-          </select>
-        </div>
+    <section class="member-banner">
+      <span>👤</span>
+      <div>
+        <small>CONNECTÉ EN TANT QUE</small>
+        <strong id="memberName">Membre</strong>
+      </div>
+    </section>
 
+    <section class="card filters">
+      <div>
+        <label for="month">MOIS</label>
+        <select id="month">
+          <option value="1">Janvier</option>
+          <option value="2">Février</option>
+          <option value="3">Mars</option>
+          <option value="4">Avril</option>
+          <option value="5">Mai</option>
+          <option value="6">Juin</option>
+          <option value="7">Juillet</option>
+          <option value="8">Août</option>
+          <option value="9">Septembre</option>
+          <option value="10">Octobre</option>
+          <option value="11">Novembre</option>
+          <option value="12">Décembre</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="year">ANNÉE</label>
+        <select id="year"></select>
+      </div>
+    </section>
+
+    <section class="summary-grid">
+      <div class="summary-card green">
+        <span>⭐</span>
         <div>
-          <label for="year">ANNÉE</label>
-          <select id="year"></select>
+          <small>POINTS DU MOIS</small>
+          <strong id="monthlyTotal">0 pts</strong>
+        </div>
+      </div>
+
+      <div class="summary-card green">
+        <span>🏆</span>
+        <div>
+          <small>MISSIONS RÉALISÉES</small>
+          <strong id="monthlyCount">0</strong>
         </div>
       </div>
     </section>
 
-    <section class="card">
-      <div>POINTS GAGNÉS SUR LE MOIS</div>
-      <div class="total" id="monthlyTotal">0 pts</div>
-    </section>
+    <section class="history-section">
+      <h2>📅 HISTORIQUE JOURNALIER</h2>
 
-    <section class="card">
-      <h3>Historique journalier</h3>
       <div id="historyList">
         Chargement de l'historique...
       </div>
     </section>
 
-  </div>
-  <script>
-  const monthSelect = document.getElementById("month");
-  const yearSelect = document.getElementById("year");
+    <section class="monthly-summary">
+      <h2>📊 BILAN DU MOIS</h2>
 
-  const currentDate = new Date();
-  const currentYear = currentDate.getFullYear();
-  const currentMonth = currentDate.getMonth() + 1;
+      <div class="monthly-summary-content">
+        <div>
+          ⭐ Total des points :
+          <strong id="monthlyTotalBottom">0 pts</strong>
+        </div>
 
-  // Préparer les années disponibles
-  for (let year = currentYear; year >= currentYear - 5; year--) {
-    const option = document.createElement("option");
-    option.value = year;
-    option.textContent = year;
-    yearSelect.appendChild(option);
-  }
-
-  // Sélectionner le mois et l'année actuels
-  monthSelect.value = currentMonth;
-  yearSelect.value = currentYear;
-
-  // Réagir aux changements de sélection
-  monthSelect.addEventListener("change", afficherHistorique);
-  yearSelect.addEventListener("change", afficherHistorique);
-
-async function afficherHistorique() {
-  const month = Number(monthSelect.value);
-  const year = Number(yearSelect.value);
-
-  const firstDay = `${year}-${String(month).padStart(2, "0")}-01`;
-
-  const lastDay = new Date(year, month, 0)
-    .toISOString()
-    .slice(0, 10);
-
-  document.getElementById("historyList").textContent =
-    "Chargement de l'historique...";
-
-  const { data: userData, error: userError } =
-    await supabaseClient.auth.getUser();
-
-  if (userError || !userData.user) {
-    document.getElementById("historyList").textContent =
-      "Connecte-toi depuis la page principale pour consulter ton historique.";
-    return;
-  }
-
-  const { data: member, error: memberError } = await supabaseClient
-    .from("family_members")
-    .select("family_id, user_id")
-    .eq("user_id", userData.user.id)
-    .single();
-
-  if (memberError || !member) {
-    document.getElementById("historyList").textContent =
-      "Impossible de retrouver ton compte familial.";
-    return;
-  }
-
-  const { data: rows, error } = await supabaseClient
-    .from("mission_completions")
-    .select("mission_id, points_awarded, completed_on, user_id, missions(title)")
-    .eq("family_id", member.family_id)
-    .eq("user_id", member.user_id)
-    .gte("completed_on", firstDay)
-    .lte("completed_on", lastDay)
-    .order("completed_on", { ascending: false });
-
-  if (error) {
-    document.getElementById("historyList").textContent =
-      "Erreur de chargement : " + error.message;
-    return;
-  }
-
-  const total = rows.reduce(
-    (sum, row) => sum + row.points_awarded,
-    0
-  );
-
-  document.getElementById("monthlyTotal").textContent =
-    total + " pts";
-
-  if (!rows.length) {
-    document.getElementById("historyList").textContent =
-      "Aucune mission terminée pendant ce mois.";
-    return;
-  }
-
-  const days = {};
-
-  rows.forEach(row => {
-    if (!days[row.completed_on]) {
-      days[row.completed_on] = [];
-    }
-    days[row.completed_on].push(row);
-  });
-
-  document.getElementById("historyList").innerHTML =
-    Object.entries(days).map(([date, missions]) => `
-      <div class="day">
-        <strong>${new Date(date + "T12:00:00").toLocaleDateString("fr-FR", {
-          weekday: "long",
-          day: "numeric",
-          month: "long"
-        })}</strong>
-
-        ${missions.map(mission => `
-          <div style="display:flex;justify-content:space-between;gap:10px;margin-top:12px;">
-            <span>${mission.missions?.title || "Mission"}</span>
-            <span class="points">+${mission.points_awarded} pts</span>
-          </div>
-        `).join("")}
+        <div>
+          ✓ Missions réalisées :
+          <strong id="monthlyCountBottom">0</strong>
+        </div>
       </div>
-    `).join("");
-}
-</script>
+    </section>
+
+  </div>
+
 </body>
 </html>
