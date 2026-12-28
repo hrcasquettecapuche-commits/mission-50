@@ -1,131 +1,54 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Historique – MISSION 50</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon historique – MISSION 50</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    body {
-      margin: 0;
-      padding: 20px;
-      background: #F5F7F2;
-      color: #263A2E;
-      font-family: Arial, sans-serif;
-    }
+<style>
+* { box-sizing:border-box; }
 
-    .container {
-      max-width: 700px;
-      margin: auto;
-    }
+body {
+  margin:0;
+  padding:18px;
+  background:#F5F7FC;
+  color:#172B49;
+  font-family:Arial,sans-serif;
+}
 
-    header {
-      text-align: center;
-      padding: 25px 10px;
-    }
+.container {
+  max-width:750px;
+  margin:auto;
+}
 
-    h1 {
-      margin: 0;
-      font-size: 28px;
-    }
-
-    .subtitle {
-      color: #718071;
-      margin-top: 8px;
-    }
-
-    .card {
-      background: white;
-      border-radius: 18px;
-      padding: 20px;
-      margin-bottom: 18px;
-      box-shadow: 0 5px 20px rgba(40,60,45,0.05);
-    }
-
-    label {
-      display: block;
-      font-size: 12px;
-      color: #718071;
-      margin-bottom: 7px;
-    }
-
-    select {
-      width: 100%;
-      padding: 13px;
-      border: 1px solid #DCE5DC;
-      border-radius: 10px;
-      background: white;
-      font-size: 16px;
-      color: #263A2E;
-    }
-
-    .filters {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .total {
-      font-size: 32px;
-      font-weight: bold;
-      color: #477A55;
-      margin-top: 8px;
-    }
-
-    .day {
-      padding: 15px 0;
-      border-bottom: 1px solid #E8EEE9;
-    }
-
-    .day:last-child {
-      border-bottom: none;
-    }
-
-    .points {
-      color: #477A55;
-      font-weight: bold;
-    }
-
-    .back {
-      display: inline-block;
-      margin-top: 10px;
-      color: #477A55;
-      text-decoration: none;
-      font-weight: bold;
-    }
-
-    #historyList {
-      color: #718071;
-    }
-    
 .history-header {
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:8px;
-  flex-wrap:wrap;
   margin-bottom:22px;
+  flex-wrap:wrap;
 }
 
 .history-header h1 {
-  font-size:25px;
+  font-size:23px;
   text-align:center;
+  margin:8px 0;
 }
 
-.back-button,
-.logout-button {
+.back-button,.logout-button {
   background:#174F91;
   color:white;
-  padding:10px 13px;
+  padding:11px 13px;
   border-radius:12px;
   text-decoration:none;
   border:0;
   font-weight:bold;
   font-size:12px;
+  cursor:pointer;
 }
 
 .member-banner {
@@ -138,26 +61,46 @@
   margin-bottom:18px;
 }
 
-.member-banner span {
-  font-size:32px;
-}
+.member-banner span { font-size:32px; }
 
-.member-banner small,
-.summary-card small {
+.member-banner small {
   display:block;
   font-size:11px;
   color:#52647A;
   margin-bottom:5px;
 }
 
-.member-banner strong {
-  font-size:21px;
+.member-banner strong { font-size:21px; }
+
+.card {
+  background:white;
+  border-radius:18px;
+  padding:18px;
+  margin-bottom:18px;
+  box-shadow:0 5px 20px rgba(40,60,45,.05);
 }
 
 .filters {
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:12px;
+}
+
+label {
+  display:block;
+  font-size:12px;
+  color:#52647A;
+  margin-bottom:7px;
+}
+
+select {
+  width:100%;
+  padding:13px;
+  border:1px solid #DCE5F0;
+  border-radius:10px;
+  background:white;
+  font-size:16px;
+  color:#172B49;
 }
 
 .summary-grid {
@@ -173,14 +116,16 @@
   gap:12px;
   padding:18px 12px;
   border-radius:18px;
-}
-
-.summary-card.green {
   background:#E5F4DF;
 }
 
-.summary-card span {
-  font-size:34px;
+.summary-card span { font-size:32px; }
+
+.summary-card small {
+  display:block;
+  font-size:11px;
+  color:#52647A;
+  margin-bottom:5px;
 }
 
 .summary-card strong {
@@ -188,13 +133,8 @@
   font-size:24px;
 }
 
-.history-section h2,
-.monthly-summary h2 {
-  font-size:18px;
-  margin-bottom:15px;
-}
-
 .history-section h2 {
+  font-size:18px;
   background:#174F91;
   color:white;
   padding:14px;
@@ -209,11 +149,58 @@
   margin-bottom:10px;
 }
 
+.day-title {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  font-weight:bold;
+  margin-bottom:12px;
+  text-transform:capitalize;
+}
+
+.day-total {
+  color:#287A42;
+  background:#E5F4DF;
+  padding:7px 10px;
+  border-radius:20px;
+  white-space:nowrap;
+}
+
+.mission-row {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px 0;
+  border-top:1px solid #E8EEE9;
+  font-size:14px;
+}
+
+.mission-name { flex:1; }
+
+.mission-owner {
+  display:block;
+  color:#718071;
+  font-size:12px;
+  margin-top:4px;
+}
+
+.points {
+  color:#287A42;
+  font-weight:bold;
+  white-space:nowrap;
+}
+
 .monthly-summary {
   background:#EEE8FF;
   padding:18px;
   border-radius:18px;
   margin-top:25px;
+}
+
+.monthly-summary h2 {
+  font-size:18px;
+  color:#4C277D;
 }
 
 .monthly-summary-content {
@@ -229,135 +216,315 @@
   font-size:19px;
 }
 
+#historyList { color:#718071; }
+
 @media(max-width:480px) {
-  .summary-grid {
-    grid-template-columns:1fr;
-  }
-
-  .history-header h1 {
-    font-size:20px;
-  }
+  .summary-grid { grid-template-columns:1fr; }
+  .history-header h1 { font-size:19px; }
 }
+</style>
+</head>
 
-  </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<body>
+<div class="container">
+
+<header class="history-header">
+  <a class="back-button" href="index.html">← Retour</a>
+  <h1>📊 MON HISTORIQUE</h1>
+  <button class="logout-button" onclick="logoutHistorique()">
+    ⇥ Déconnexion
+  </button>
+</header>
+
+<section class="member-banner">
+  <span>👤</span>
+  <div>
+    <small>CONNECTÉ EN TANT QUE</small>
+    <strong id="memberName">Chargement...</strong>
+  </div>
+</section>
+
+<section class="card filters">
+  <div>
+    <label for="month">MOIS</label>
+    <select id="month">
+      <option value="1">Janvier</option>
+      <option value="2">Février</option>
+      <option value="3">Mars</option>
+      <option value="4">Avril</option>
+      <option value="5">Mai</option>
+      <option value="6">Juin</option>
+      <option value="7">Juillet</option>
+      <option value="8">Août</option>
+      <option value="9">Septembre</option>
+      <option value="10">Octobre</option>
+      <option value="11">Novembre</option>
+      <option value="12">Décembre</option>
+    </select>
+  </div>
+
+  <div>
+    <label for="year">ANNÉE</label>
+    <select id="year"></select>
+  </div>
+</section>
+
+<section class="summary-grid">
+  <div class="summary-card">
+    <span>⭐</span>
+    <div>
+      <small>POINTS DU MOIS</small>
+      <strong id="monthlyTotal">0 pts</strong>
+    </div>
+  </div>
+
+  <div class="summary-card">
+    <span>🏆</span>
+    <div>
+      <small>MISSIONS RÉALISÉES</small>
+      <strong id="monthlyCount">0</strong>
+    </div>
+  </div>
+</section>
+
+<section class="history-section">
+  <h2>📅 HISTORIQUE JOURNALIER</h2>
+  <div id="historyList">Chargement...</div>
+</section>
+
+<section class="monthly-summary">
+  <h2>📊 BILAN DU MOIS</h2>
+  <div class="monthly-summary-content">
+    <div>
+      ⭐ Total des points :
+      <strong id="monthlyTotalBottom">0 pts</strong>
+    </div>
+    <div>
+      ✓ Missions réalisées :
+      <strong id="monthlyCountBottom">0</strong>
+    </div>
+  </div>
+</section>
+
+</div>
 
 <script>
-  const SUPABASE_URL = "https://zbnaslwgfsbcwubbwbcj.supabase.co";
+const SUPABASE_URL = "https://zbnaslwgfsbcwubbwbcj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_zOT3Ksgaq6y15mkqrjVOOg_Hlr14C1";
 
-const SUPABASE_KEY = "sb_publishable_zOT3Ksgaq6y15mkqrjVOOg_Hlr14C1Z";
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
+let currentMember = null;
+let familyMembers = [];
 
-  const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
-  async function verifierSessionHistorique() {
+const monthSelect = document.getElementById("month");
+const yearSelect = document.getElementById("year");
+
+const now = new Date();
+const currentYear = now.getFullYear();
+
+monthSelect.value = now.getMonth() + 1;
+
+for (let y = currentYear; y >= currentYear - 5; y--) {
+  const option = document.createElement("option");
+  option.value = y;
+  option.textContent = y;
+  yearSelect.appendChild(option);
+}
+
+yearSelect.value = currentYear;
+
+monthSelect.addEventListener("change", afficherHistorique);
+yearSelect.addEventListener("change", afficherHistorique);
+
+function afficherMessage(message) {
+  document.getElementById("historyList").textContent = message;
+}
+
+async function verifierSessionHistorique() {
   const { data: { session }, error } =
     await supabaseClient.auth.getSession();
 
   if (error || !session) {
-    document.getElementById("historyList").textContent =
-      "Tu dois te connecter depuis la page principale.";
+    window.location.replace("index.html");
     return;
   }
+
+  const { data: member, error: memberError } = await supabaseClient
+    .from("family_members")
+    .select("user_id, display_name, role, family_id")
+    .eq("user_id", session.user.id)
+    .single();
+
+  if (memberError || !member) {
+    afficherMessage("Impossible de retrouver ton compte familial.");
+    return;
+  }
+
+  currentMember = member;
+
+  document.getElementById("memberName").textContent =
+    member.display_name;
+
+  const { data: members, error: membersError } = await supabaseClient
+    .from("family_members")
+    .select("user_id, display_name")
+    .eq("family_id", member.family_id);
+
+  if (membersError) {
+    afficherMessage("Impossible de charger les membres de la famille.");
+    return;
+  }
+
+  familyMembers = members || [];
 
   await afficherHistorique();
 }
 
+async function afficherHistorique() {
+  if (!currentMember) return;
+
+  const month = Number(monthSelect.value);
+  const year = Number(yearSelect.value);
+
+  const firstDay =
+    `${year}-${String(month).padStart(2,"0")}-01`;
+
+  const lastDate = new Date(Date.UTC(year, month, 0));
+  const lastDay = lastDate.toISOString().slice(0,10);
+
+  afficherMessage("Chargement de l'historique...");
+
+  const { data: rows, error } = await supabaseClient
+    .from("mission_completions")
+    .select("mission_id, points_awarded, completed_on, user_id")
+    .eq("family_id", currentMember.family_id)
+    .gte("completed_on", firstDay)
+    .lte("completed_on", lastDay)
+    .order("completed_on", { ascending: false });
+
+  if (error) {
+    afficherMessage("Erreur : " + error.message);
+    return;
+  }
+
+  const missionIds = [...new Set((rows || []).map(r => r.mission_id))];
+
+  let missions = [];
+
+  if (missionIds.length) {
+    const { data: missionRows, error: missionError } = await supabaseClient
+      .from("missions")
+      .select("id, title")
+      .in("id", missionIds);
+
+    if (missionError) {
+      afficherMessage("Erreur de récupération des missions : " + missionError.message);
+      return;
+    }
+
+    missions = missionRows || [];
+  }
+
+  const total = (rows || []).reduce(
+    (sum, row) => sum + Number(row.points_awarded || 0),
+    0
+  );
+
+  const count = (rows || []).length;
+
+  document.getElementById("monthlyTotal").textContent = total + " pts";
+  document.getElementById("monthlyTotalBottom").textContent = total + " pts";
+  document.getElementById("monthlyCount").textContent = count;
+  document.getElementById("monthlyCountBottom").textContent = count;
+
+  if (!count) {
+    afficherMessage("Aucune mission terminée pendant ce mois.");
+    return;
+  }
+
+  const grouped = {};
+
+  rows.forEach(row => {
+    if (!grouped[row.completed_on]) grouped[row.completed_on] = [];
+    grouped[row.completed_on].push(row);
+  });
+
+  const missionNames = Object.fromEntries(
+    missions.map(m => [m.id, m.title])
+  );
+
+  document.getElementById("historyList").innerHTML =
+    Object.entries(grouped).map(([date, completions]) => {
+      const dayTotal = completions.reduce(
+        (sum, row) => sum + Number(row.points_awarded || 0), 0
+      );
+
+      const formattedDate = new Date(date + "T12:00:00")
+        .toLocaleDateString("fr-FR", {
+          weekday:"long",
+          day:"numeric",
+          month:"long",
+          year:"numeric"
+        });
+
+      return `
+        <div class="day">
+          <div class="day-title">
+            <span>${formattedDate}</span>
+            <span class="day-total">+${dayTotal} pts</span>
+          </div>
+
+          ${completions.map(row => {
+            const owner = familyMembers.find(
+              m => m.user_id === row.user_id
+            );
+
+            return `
+              <div class="mission-row">
+                <div class="mission-name">
+                  <strong>${escapeHTML(missionNames[row.mission_id] || "Mission")}</strong>
+                  <span class="mission-owner">
+                    Réalisée par ${escapeHTML(owner?.display_name || "Membre")}
+                  </span>
+                </div>
+                <span class="points">
+                  +${Number(row.points_awarded || 0)} pts
+                </span>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }).join("");
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+async function logoutHistorique() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert("Erreur de déconnexion : " + error.message);
+    return;
+  }
+
+  window.location.replace("index.html");
+}
+
 verifierSessionHistorique();
 </script>
-</head>
-
-<body>
- 
-<body>
-  <div class="container">
-
-    <header class="history-header">
-      <a class="back-button" href="index.html">← Retour</a>
-      <h1>📊 MON HISTORIQUE</h1>
-      <button class="logout-button" onclick="logoutMission50()">
-        ⇥ Déconnexion
-      </button>
-    </header>
-
-    <section class="member-banner">
-      <span>👤</span>
-      <div>
-        <small>CONNECTÉ EN TANT QUE</small>
-        <strong id="memberName">Membre</strong>
-      </div>
-    </section>
-
-    <section class="card filters">
-      <div>
-        <label for="month">MOIS</label>
-        <select id="month">
-          <option value="1">Janvier</option>
-          <option value="2">Février</option>
-          <option value="3">Mars</option>
-          <option value="4">Avril</option>
-          <option value="5">Mai</option>
-          <option value="6">Juin</option>
-          <option value="7">Juillet</option>
-          <option value="8">Août</option>
-          <option value="9">Septembre</option>
-          <option value="10">Octobre</option>
-          <option value="11">Novembre</option>
-          <option value="12">Décembre</option>
-        </select>
-      </div>
-
-      <div>
-        <label for="year">ANNÉE</label>
-        <select id="year"></select>
-      </div>
-    </section>
-
-    <section class="summary-grid">
-      <div class="summary-card green">
-        <span>⭐</span>
-        <div>
-          <small>POINTS DU MOIS</small>
-          <strong id="monthlyTotal">0 pts</strong>
-        </div>
-      </div>
-
-      <div class="summary-card green">
-        <span>🏆</span>
-        <div>
-          <small>MISSIONS RÉALISÉES</small>
-          <strong id="monthlyCount">0</strong>
-        </div>
-      </div>
-    </section>
-
-    <section class="history-section">
-      <h2>📅 HISTORIQUE JOURNALIER</h2>
-
-      <div id="historyList">
-        Chargement de l'historique...
-      </div>
-    </section>
-
-    <section class="monthly-summary">
-      <h2>📊 BILAN DU MOIS</h2>
-
-      <div class="monthly-summary-content">
-        <div>
-          ⭐ Total des points :
-          <strong id="monthlyTotalBottom">0 pts</strong>
-        </div>
-
-        <div>
-          ✓ Missions réalisées :
-          <strong id="monthlyCountBottom">0</strong>
-        </div>
-      </div>
-    </section>
-
-  </div>
 
 </body>
 </html>
