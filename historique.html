@@ -359,10 +359,18 @@ async function verifierSessionHistorique() {
     .eq("user_id", session.user.id)
     .single();
 
-  if (memberError || !member) {
-    afficherMessage("Impossible de retrouver ton compte familial.");
-    return;
-  }
+ if (memberError || !member) {
+  document.getElementById("memberName").textContent =
+    "Compte non reconnu";
+
+  afficherMessage(
+    "Erreur de récupération du compte : " +
+    (memberError?.message || "Aucun membre trouvé.")
+  );
+
+  console.error("Erreur membre :", memberError);
+  return;
+}
 
   currentMember = member;
 
