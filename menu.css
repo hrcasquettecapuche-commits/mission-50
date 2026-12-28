@@ -77,8 +77,8 @@
   color:white;
 }
 
-.admin-only {
-  display:none;
+.admin-only.visible {
+  display: block;
 }
 
 @media(max-width:480px) {
