@@ -8,7 +8,7 @@
         <span id="connectedName">Chargement...</span>
       </div>
 
-      <button class="logout-button" onclick="logoutMission50()">
+     <button class="logout-button" onclick="if (typeof logoutMission50 === 'function') logoutMission50(); else if (typeof logoutHistorique === 'function') logoutHistorique();">
         ⇥ Déconnexion
       </button>
     </div>
