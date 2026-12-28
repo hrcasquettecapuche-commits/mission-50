@@ -53,6 +53,7 @@ nav button{
 }
 h2{font-size:21px}
 </style>
+  <link rel="stylesheet" href="menu.css">
 </head>
 <body>
  <div id="loginScreen" style="position:fixed;inset:0;background:#f4f3e9;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px"> <div style="background:white;padding:28px;border-radius:20px;width:100%;max-width:380px;text-align:center">
@@ -67,54 +68,13 @@ h2{font-size:21px}
     <p id="loginError" style="color:#b00020"></p>
   </div>
 </div>
-<header style="
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  width:100%;
-  max-width:650px;
-  margin:0 auto;
-  padding:25px 20px 10px;
-">
-  <h1>🎯 MISSION 50</h1>
-
-  <div style="text-align:right;">
-    <div style="
-      display:flex;
-      align-items:center;
-      justify-content:flex-end;
-      gap:7px;
-      font-weight:bold;
-      color:#243329;
-    ">
-      <span style="color:#2685D8;font-size:23px;">👤</span>
-      <span id="connectedName">Hélène</span>
-    </div>
-
-    <button onclick="logoutMission50()" style="
-      background:transparent;
-      color:#68776A;
-      padding:5px 0;
-      font-size:12px;
-      font-weight:normal;
-    ">
-      ⇥ Déconnexion
-    </button>
-  </div>
-</header>
+<div id="sharedMenu"></div>
 
 <p id="today" class="eyebrow" style="padding-left:20px;"></p>
-  
+
+
 <main>
-  <nav>
-  <button onclick="showPage('home')">Aujourd'hui</button>
-  <button onclick="showPage('missions')">Missions</button>
-<button onclick="window.location.href='historique.html'">
-  Historique
-</button>
-  <button id="adminNavButton" class="hidden"
-    onclick="showPage('adminMissions')">Administration</button>
-</nav>
+ 
 
   <section id="home">
 <div class="card" style="
@@ -1472,9 +1432,12 @@ function startRealtimeScores() {
   }
 
  window.currentMember = member;
-    document.getElementById("connectedName").textContent = member.display_name;
+
+if (typeof syncSharedMenu === "function") {
+  syncSharedMenu("today");
+}
     document.getElementById("createMissionButton").classList.toggle("hidden", member.role !== "admin");
-    document.getElementById("adminNavButton").classList.toggle("hidden", member.role !== "admin");
+    // Le menu partagé gère maintenant l'affichage des boutons administrateur.
 await loadMissions();
 await loadCompletions();
 await loadFamilyScores();
@@ -1504,14 +1467,16 @@ document.getElementById("loginScreen").style.display = "none";
     document.getElementById("loginScreen").style.display = "flex";
     return;
   }
-document.getElementById("connectedName").textContent = member.display_name;
-  window.currentMember = member;
+window.currentMember = member;
+
+if (typeof syncSharedMenu === "function") {
+  syncSharedMenu("today");
+}
 
   document.getElementById("createMissionButton")
     .classList.toggle("hidden", member.role !== "admin");
 
-  document.getElementById("adminNavButton")
-    .classList.toggle("hidden", member.role !== "admin");
+  // Le menu partagé gère l'affichage des boutons administrateur.
 
   await loadMissions();
   await loadCompletions();
@@ -1538,6 +1503,34 @@ document.getElementById("connectedName").textContent = member.display_name;
 </script>
   <script>
   window.addEventListener("load", restoreSession);
+</script>
+ <script>
+function syncSharedMenu(activePage) {
+  const member = window.currentMember;
+
+  if (!member) return;
+
+  const name = document.getElementById("connectedName");
+  if (name) {
+    name.textContent = member.display_name;
+  }
+
+  if (member.role === "admin") {
+    document.querySelectorAll(".admin-only").forEach(button => {
+      button.classList.add("visible");
+    });
+  }
+
+  document.getElementById("navToday")?.classList.toggle("active", activePage === "today");
+  document.getElementById("navHistory")?.classList.toggle("active", activePage === "history");
+}
+
+fetch("menu.html")
+  .then(response => response.text())
+  .then(html => {
+    document.getElementById("sharedMenu").innerHTML = html;
+    syncSharedMenu("today");
+  });
 </script>
 </body>
 </html>
