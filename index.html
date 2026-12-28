@@ -400,7 +400,12 @@ function isDue(m) {
 }
 function pointsToday() {
   const userId = window.currentMember?.user_id;
-
+console.log("COMPTEUR ADAM :", {
+  userId,
+  mission15: data.missions.find(m => m.name === "Nettoyer le plan de travail"),
+  done: data.done,
+  owners: data.completionOwners
+});
   return data.missions
     .filter(m => {
       const key = doneKey(m);
