@@ -539,6 +539,30 @@ async function logoutHistorique() {
 }
 
 verifierSessionHistorique();
+
+function syncSharedMenu(activePage) {
+  const member = window.currentMember;
+  if (!member) return;
+
+  const name = document.getElementById("connectedName");
+  if (name) {
+    name.textContent = member.display_name;
+  }
+
+  document.querySelectorAll(".admin-only").forEach(button => {
+    button.classList.toggle("visible", member.role === "admin");
+  });
+
+  document.getElementById("navToday")?.classList.toggle("active", activePage === "today");
+  document.getElementById("navHistory")?.classList.toggle("active", activePage === "history");
+}
+
+fetch("menu.html")
+  .then(response => response.text())
+  .then(html => {
+    document.getElementById("sharedMenu").innerHTML = html;
+    syncSharedMenu("history");
+  });
 </script>
 
 </body>
