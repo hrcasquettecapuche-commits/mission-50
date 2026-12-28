@@ -26,10 +26,11 @@ body {
 
 .history-header {
   display:flex;
-  align-items:center;
+  align-items:flex-start;
   justify-content:space-between;
   gap:8px;
   margin-bottom:22px;
+  position:relative;
   flex-wrap:wrap;
 }
 
@@ -39,14 +40,16 @@ body {
   margin:8px 0;
 }
 .logout-button {
-  padding:8px 12px;
-  border:1px solid #DCE5DC;
-  border-radius:10px;
-  background:white;
-  color:#647567;
+  position:absolute;
+  right:0;
+  top:0;
+  padding:5px 0;
+  border:0;
+  background:transparent;
+  color:#68776A;
   font-size:12px;
+  font-weight:normal;
   cursor:pointer;
-  font-family:inherit;
 }
 
 
