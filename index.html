@@ -53,11 +53,17 @@ h2{font-size:21px}
     <p id="loginError" style="color:#b00020"></p>
   </div>
 </div>
-<header>
-  <h1>🎯 MISSION 50</h1>
-  <p id="today" class="eyebrow"></p>
+<header style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+  <div>
+    <h1>🎯 MISSION 50</h1>
+    <p id="today" class="eyebrow"></p>
+  </div>
+  <div style="text-align:right;">
+    <div style="font-size:11px;">🏆 TOTAL GAGNÉ</div>
+    <strong id="totalPoints" style="font-size:20px;">0 pts</strong>
+  </div>
 </header>
-
+  
 <main>
   <nav>
   <button onclick="showPage('home')">Aujourd'hui</button>
@@ -1247,7 +1253,24 @@ console.log("Propriétaire :", mission.name, row.user_id);
     alert("Erreur de chargement des scores : " + completionsError.message);
     return;
   }
+  // Total personnel depuis le début de l'application
+  const { data: allCompletions, error: totalError } = await supabaseClient
+    .from("mission_completions")
+    .select("points_awarded")
+    .eq("family_id", familyId)
+    .eq("user_id", window.currentMember.user_id);
 
+  if (totalError) {
+    alert("Erreur de chargement du total cumulé : " + totalError.message);
+    return;
+  }
+
+  const totalPoints = allCompletions.reduce(
+    (total, completion) => total + completion.points_awarded,
+    0
+  );
+
+  document.getElementById("totalPoints").textContent = totalPoints + " pts";
   document.getElementById("familyScores").innerHTML = members.map(member => {
     const points = completions
       .filter(c => c.user_id === member.user_id)
