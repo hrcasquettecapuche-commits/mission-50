@@ -102,6 +102,18 @@
       color: #718071;
     }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  const SUPABASE_URL = "https://zbnaslwgfsbcwubbwbcj.supabase.co";
+
+  const SUPABASE_KEY = "REPRENDRE_LA_CLE_PUBLISHABLE_DE_INDEX_HTML";
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+</script>
 </head>
 
 <body>
