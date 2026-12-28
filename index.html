@@ -72,7 +72,6 @@ h2{font-size:21px}
 </div>
 <div id="sharedMenu"></div>
 
-<p id="today" class="eyebrow" style="padding-left:20px;"></p>
 
 
 <main>
@@ -433,9 +432,6 @@ let data={
 let timerInterval=null,currentMission=null,seconds=0;
 
 function save(){localStorage.setItem("mission50",JSON.stringify(data))}
-function dateText(){return new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}
-document.getElementById("today").textContent=dateText();
-
 
 
 function isDue(m) {
