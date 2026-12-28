@@ -405,26 +405,7 @@ function isDue(m) {
   return today + "_" + m.id;
 }
 function pointsToday() {
-  const userId = window.currentMember?.user_id;
-console.log("COMPTEUR ADAM :", {
-  userId,
-  mission15: data.missions.find(m => m.name === "Nettoyer le plan de travail"),
-  done: data.done,
-  owners: data.completionOwners
-});
-  return data.missions
-    .filter(m => {
-      const key = doneKey(m);
-
-      if (!data.done[key]) return false;
-
-      if (m.missionMode === "individual") {
-        return true;
-      }
-
-      return data.completionOwners?.[key] === userId;
-    })
-    .reduce((total, mission) => total + mission.points, 0);
+  return data.todayPoints || 0;
 }
  function render() {
   let score = pointsToday();
