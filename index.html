@@ -1454,6 +1454,7 @@ function startRealtimeScores() {
   }
 
  window.currentMember = member;
+    document.getElementById("connectedName").textContent = member.display_name;
     document.getElementById("createMissionButton").classList.toggle("hidden", member.role !== "admin");
     document.getElementById("adminNavButton").classList.toggle("hidden", member.role !== "admin");
 await loadMissions();
