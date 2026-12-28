@@ -1091,13 +1091,15 @@ async function saveMissionEdits() {
   alert("Mission modifiée !");
 }
   function showPage(p){
-  if (
-  ["missions", "adminMissions", "missionEditor"].includes(p) &&
-  window.currentMember?.role !== "admin"
-) {
-  alert("Accès réservé à l'administratrice.");
-  showPage("home");
-  return;
+  ["home","missions","history","timer","adminMissions","missionEditor"].forEach(x => {
+    document.getElementById(x).classList.toggle("hidden", x !== p);
+  });
+
+  syncSharedMenu(p);
+
+  if (p === "adminMissions") {
+    renderAdminMissions();
+  }
 }
 
   ["home","missions","history","timer","adminMissions","missionEditor"].forEach(x => {
