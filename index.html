@@ -1252,6 +1252,9 @@ console.log("Propriétaire :", mission.name, row.user_id);
   );
 
   document.getElementById("totalPoints").textContent = totalPoints + " pts";
+      data.todayPoints = completions
+    .filter(c => c.user_id === window.currentMember.user_id)
+    .reduce((total, c) => total + c.points_awarded, 0);
   document.getElementById("familyScores").innerHTML = members.map(member => {
     const points = completions
       .filter(c => c.user_id === member.user_id)
