@@ -1,1 +1,13 @@
+/* Présentation générale commune */
 
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: #f4f3e9;
+  color: #243329;
+  font-family: Arial, sans-serif;
+}
