@@ -380,8 +380,6 @@ if (typeof syncSharedMenu === "function") {
   syncSharedMenu("history");
 }
 
-  document.getElementById("memberName").textContent =
-    member.display_name;
 
   const { data: members, error: membersError } = await supabaseClient
     .from("family_members")
