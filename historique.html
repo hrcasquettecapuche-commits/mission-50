@@ -416,8 +416,7 @@ async function afficherHistorique() {
     .from("mission_completions")
     .select("mission_id, points_awarded, completed_on, user_id")
     .eq("family_id",currentMember.family_id)
-    .eq("user_id",currentMember.user_id)
-    .gte("completed_on", firstDay)
+.gte("completed_on", firstDay)
     .lte("completed_on", lastDay)
     .order("completed_on", { ascending: false });
 
