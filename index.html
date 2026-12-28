@@ -933,6 +933,10 @@ function toggleEditAllMembers() {
   });
 }
 function openMissionEditor(id) {
+   if (window.currentMember?.role !== "admin") {
+    alert("Accès réservé à l'administratrice.");
+    return;
+  }
   const mission = data.missions.find(m => m.id === id);
 
   if (!mission) {
