@@ -497,7 +497,7 @@ if (score >= data.goal) {
   );
 
   let availableMissions = list.filter(m => !data.done[doneKey(m)]);
-  let completedMissions = todayMissions.filter(m => data.done[doneKey(m)]);
+  let completedMissions = data.todayCompletions || [];
 
   const categories = ["Cuisine", "Chambre", "Salon", "Salle de bain", "Linge", "Autres"];
 
@@ -559,11 +559,12 @@ if (score >= data.goal) {
 
     (completedMissions.length
       ? `<div style="background:white;border-radius:12px;padding:12px;">` +
-        completedMissions.map(m => {
-          const owner = data.completionOwners?.[doneKey(m)];
-          const name = window.familyMembers?.find(
-            member => member.user_id === owner
-          )?.display_name || "";
+        completedMissions.map(completion => {
+  const m = completion.mission;
+  const owner = completion.userId;
+  const name = window.familyMembers?.find(
+    member => member.user_id === owner
+  )?.display_name || "";
 
           return `
             <div style="
@@ -582,7 +583,7 @@ if (score >= data.goal) {
                   : ""}
               </div>
               <strong style="color:#477A55;white-space:nowrap;">
-                +${m.points} pts
+                +${completion.points} pts
               </strong>
             </div>`;
         }).join("") +
@@ -596,7 +597,7 @@ if (score >= data.goal) {
           color:#426B50;
         ">
           <span>Total des points gagnés</span>
-          <span>${completedMissions.reduce((total, m) => total + m.points, 0)} pts</span>
+          <span>${completedMissions.reduce((total, completion) => total + completion.points, 0)} pts</span>
         </div>
       </div>`
       : `<p style="color:#66816D;">Aucune mission terminée pour le moment.</p>`) +
@@ -1216,6 +1217,7 @@ async function loadCompletions() {
   data.done = {};
   data.completionOwners = {};
   data.completionDates = {};
+  data.todayCompletions = [];
 
   rows.forEach(row => {
     const mission = data.missions.find(m => m.id === row.mission_id);
@@ -1236,12 +1238,18 @@ async function loadCompletions() {
     }
 
     if (row.completed_on === todayKey()) {
+     
       const key = mission.missionMode === "individual"
         ? todayKey() + "_" + row.mission_id + "_" + row.user_id
         : todayKey() + "_" + row.mission_id;
 
       data.done[key] = true;
      data.completionOwners[key] = row.user_id;
+      data.todayCompletions.push({
+  mission: mission,
+  userId: row.user_id,
+  points: row.points_awarded
+});
 console.log("Propriétaire :", mission.name, row.user_id);
       console.log("VALIDATION CHARGÉE :", mission.name, mission.points, key, row.user_id);
     }
