@@ -111,3 +111,12 @@
   font-weight: normal;
   padding-left: 2px;
 }
+#navMissions.admin-only:not(.visible),
+#navAdmin.admin-only:not(.visible) {
+  display: none !important;
+}
+
+#navMissions.admin-only.visible,
+#navAdmin.admin-only.visible {
+  display: block !important;
+}
