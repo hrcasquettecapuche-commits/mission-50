@@ -80,6 +80,9 @@
 .admin-only.visible {
   display: block;
 }
+.admin-only.visible {
+  display: block;
+}
 
 @media(max-width:480px) {
   .header-top h1 {
