@@ -538,7 +538,10 @@ if (score >= data.goal) {
         missions.map(m => `
           <div class="mission">
             <div>
-              <strong>${escapeHTML(m.name)}</strong>
+              <strong>
+  ${m.missionMode === "collective" ? "⚡" : "👤"}
+  ${escapeHTML(m.name)}
+</strong>
               <div class="small">
                 ${m.type === "timer"
                   ? m.duration + " min · Chronométrée"
