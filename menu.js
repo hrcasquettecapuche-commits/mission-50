@@ -71,12 +71,19 @@ async function logoutMission50() {
   }
 }
 
-window.addEventListener("load", () => {
+function initialiserMenu() {
   afficherDateMenu();
 
   if (typeof supabaseClient !== "undefined") {
     syncSharedMenu();
   }
-});
+}
+
+if (document.readyState === "complete") {
+  initialiserMenu();
+} else {
+  window.addEventListener("load", initialiserMenu);
+}
+
 window.syncSharedMenu = syncSharedMenu;
 window.logoutMission50 = logoutMission50;
