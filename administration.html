@@ -171,10 +171,24 @@ async function initAdministration() {
     .single();
 
   if (error || !member || member.role !== "admin") {
-    document.getElementById("loading").classList.add("hidden");
-    document.getElementById("denied").classList.remove("hidden");
-    return;
-  }
+  document.getElementById("loading").classList.add("hidden");
+
+  const denied = document.getElementById("denied");
+  denied.classList.remove("hidden");
+
+  denied.innerHTML = `
+    <h2>Diagnostic de connexion</h2>
+    <p>Identifiant connecté :</p>
+    <p>${session.user.id}</p>
+    <p>Compte trouvé :</p>
+    <p>${member ? member.user_id : "Aucun compte trouvé"}</p>
+    <p>Rôle :</p>
+    <p>${member ? member.role : "Non trouvé"}</p>
+    <p>Erreur Supabase :</p>
+    <p>${error ? error.message : "Aucune erreur"}</p>
+  `;
+  return;
+}
 
   currentMember = member;
   window.currentMember = member;
