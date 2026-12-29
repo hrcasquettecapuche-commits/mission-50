@@ -1,3 +1,4 @@
+
 function afficherDateMenu() {
   const dateElement = document.getElementById("currentDate");
 
@@ -10,3 +11,70 @@ function afficherDateMenu() {
     });
   }
 }
+
+async function syncSharedMenu() {
+  afficherDateMenu();
+
+  const nameElement = document.getElementById("connectedName");
+  if (!nameElement) return;
+
+  try {
+    const { data: { user }, error } =
+      await supabaseClient.auth.getUser();
+
+    if (error || !user) {
+      nameElement.textContent = "Non connecté";
+      return;
+    }
+
+    const { data: member, error: memberError } =
+      await supabaseClient
+        .from("family_members")
+        .select("display_name, role, family_id, user_id")
+        .eq("user_id", user.id)
+        .single();
+
+    if (memberError || !member) {
+      nameElement.textContent = "Membre introuvable";
+      return;
+    }
+
+    window.currentMember = member;
+    nameElement.textContent = member.display_name;
+
+    document.querySelectorAll(".admin-only").forEach(button => {
+      button.style.display =
+        member.role === "admin" ? "" : "none";
+    });
+
+  } catch (error) {
+    console.error("Erreur du menu :", error);
+    nameElement.textContent = "Erreur de chargement";
+  }
+}
+
+async function logoutMission50() {
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+      alert("Impossible de se déconnecter : " + error.message);
+      return;
+    }
+
+    window.currentMember = null;
+    window.location.href = "index.html";
+
+  } catch (error) {
+    console.error("Erreur de déconnexion :", error);
+    alert("Une erreur est survenue pendant la déconnexion.");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  afficherDateMenu();
+
+  if (typeof supabaseClient !== "undefined") {
+    syncSharedMenu();
+  }
+});
