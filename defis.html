@@ -139,6 +139,20 @@
         gap: 10px;
       }
     }
+    .privilege-lock {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.privilege-lock svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
   </style>
 </head>
 
@@ -356,8 +370,30 @@ const totalPoints = completions.reduce(
       item.className = "challenge";
 
       item.innerHTML = `
-        <div class="emoji">${unlocked ? "🎉" : "🔒"}</div>
-        <div class="challenge-content">
+        <div class="privilege-lock ${unlocked ? "unlocked" : "locked"}">
+  ${unlocked ? `
+    <svg viewBox="0 0 120 125" aria-hidden="true">
+      <rect x="22" y="52" width="76" height="65" rx="13" fill="#D69A27"/>
+      <path d="M37 52 L37 35 A23 23 0 0 1 78 19 L91 33"
+        fill="none" stroke="#D69A27" stroke-width="11"
+        stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="60" cy="78" r="7" fill="white"/>
+      <path d="M60 85 V99" stroke="white" stroke-width="5"
+        stroke-linecap="round"/>
+    </svg>
+  ` : `
+    <svg viewBox="0 0 120 125" aria-hidden="true">
+      <rect x="22" y="52" width="76" height="65" rx="13" fill="#64748b"/>
+      <path d="M37 52 V36 A23 23 0 0 1 83 36 V52"
+        fill="none" stroke="#64748b" stroke-width="11"
+        stroke-linecap="round"/>
+      <circle cx="60" cy="78" r="7" fill="white"/>
+      <path d="M60 85 V99" stroke="white" stroke-width="5"
+        stroke-linecap="round"/>
+    </svg>
+  `}
+</div>
+<div class="challenge-content">
           <strong>${privilege.title}</strong>
           <p class="muted">
             ${privilege.description || ""}
