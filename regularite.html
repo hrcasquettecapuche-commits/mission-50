@@ -249,52 +249,59 @@
         totals[r.completed_on] =
           (totals[r.completed_on] || 0) +
           Number(r.points_awarded || 0);
-      });
+      });let streak = 1;
+let best = 0;
+let run = 0;
 
-      let streak = 0;
-      let best = 0;
-      let run = 0;
+const key = d => d.toLocaleDateString("sv-SE");
 
-      let cursor = new Date();
-      cursor.setHours(0, 0, 0, 0);
+const today = new Date();
+today.setHours(12, 0, 0, 0);
 
-      const key = d => d.toLocaleDateString("sv-SE");
+const yesterday = new Date(today);
+yesterday.setDate(yesterday.getDate() - 1);
 
-      // Calcul de la série actuelle
-      while (totals[key(cursor)] >= 50) {
-        streak++;
-        cursor.setDate(cursor.getDate() - 1);
-      }
+const todayKey = key(today);
+const yesterdayKey = key(yesterday);
 
-      // Calcul du meilleur enchaînement
-      const dates = Object.keys(totals).sort();
+// Série actuelle : aujourd'hui ou depuis hier
+let cursor;
 
-      for (const d of dates) {
-        if (totals[d] >= 50) {
-          run++;
-          best = Math.max(best, run);
-        } else {
-          run = 0;
-        }
-      }
+if (totals[todayKey] >= 50) {
+  cursor = new Date(today);
+} else if (totals[yesterdayKey] >= 50) {
+  cursor = new Date(yesterday);
+} else {
+  cursor = null;
+}
 
-      // Recalcul en tenant compte des jours sans validation
-      if (dates.length) {
-        run = 0;
-        best = 0;
+if (cursor) {
+  streak = 0;
 
-        let d = new Date(dates[0] + "T12:00:00");
-        const end = new Date(
-          dates[dates.length - 1] + "T12:00:00"
-        );
+  while (totals[key(cursor)] >= 50) {
+    streak++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
 
-        while (d <= end) {
-          run = totals[key(d)] >= 50 ? run + 1 : 0;
-          best = Math.max(best, run);
-          d.setDate(d.getDate() + 1);
-        }
-      }
+  // Aujourd'hui est encore en cours
+  if (totals[todayKey] < 50) {
+    streak++;
+  }
+}
 
+// Calcul du meilleur record historique
+const dates = Object.keys(totals).sort();
+
+if (dates.length) {
+  let d = new Date(dates[0] + "T12:00:00");
+  const end = new Date(dates[dates.length - 1] + "T12:00:00");
+
+  while (d <= end) {
+    run = totals[key(d)] >= 50 ? run + 1 : 0;
+    best = Math.max(best, run);
+    d.setDate(d.getDate() + 1);
+  }
+}
       document.getElementById("currentStreak").textContent =
         streak + " jour" + (streak > 1 ? "s" : "");
 
