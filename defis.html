@@ -77,68 +77,32 @@
       color: var(--muted);
       font-size: 13px;
     }
+.privilege-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid #e7e9e1;
+}
 
-    .challenge {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      padding: 16px 0;
-      border-bottom: 1px solid #e7e9e1;
-    }
+.privilege-item:last-child {
+  border-bottom: 0;
+}
 
-    .challenge:last-child {
-      border-bottom: 0;
-    }
+.privilege-content {
+  flex: 1;
+}
 
-    .emoji {
-      font-size: 30px;
-      flex: none;
-    }
+.privilege-content strong {
+  display: block;
+  margin-bottom: 5px;
+}
 
-    .challenge-content {
-      flex: 1;
-    }
-
-    .challenge-content strong {
-      display: block;
-      margin-bottom: 5px;
-    }
-
-    .reward {
-      display: inline-block;
-      margin-top: 8px;
-      padding: 6px 10px;
-      border-radius: 20px;
-      background: var(--soft);
-      color: var(--green);
-      font-size: 12px;
-      font-weight: bold;
-    }
-
-    .notice {
-      background: #edf5ef;
-      border: 1px solid #d5e5d9;
-      border-radius: 14px;
-      padding: 14px;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    .surprise {
-      text-align: center;
-      padding: 24px 16px;
-    }
-
-    .surprise .emoji {
-      font-size: 46px;
-      margin-bottom: 10px;
-    }
-
-    @media(max-width:480px) {
-      .challenge {
-        gap: 10px;
-      }
-    }
+@media(max-width:480px) {
+  .privilege-item {
+    gap: 10px;
+  }
+}
     .privilege-lock {
   width: 28px;
   height: 28px;
@@ -325,7 +289,7 @@ const totalPoints = completions.reduce(
       const unlocked = unlockedIds.has(privilege.id);
 
       const item = document.createElement("div");
-      item.className = "challenge";
+   item.className = "privilege-item";
 
       item.innerHTML = `
         <div class="privilege-lock ${unlocked ? "unlocked" : "locked"}">
@@ -351,7 +315,7 @@ const totalPoints = completions.reduce(
     </svg>
   `}
 </div>
-<div class="challenge-content">
+<div class="privilege-content">
           <strong>${privilege.title}</strong>
           <p class="muted">
             ${privilege.description || ""}
