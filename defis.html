@@ -284,7 +284,93 @@
 
       document.getElementById("navParcours")?.classList.add("active");
     }
+async function loadPrivileges() {
+  const loading = document.getElementById("privilegesLoading");
+  const list = document.getElementById("privilegesList");
 
+  loading.style.display = "block";
+  list.innerHTML = "";
+
+  try {
+    const { data: privileges, error } = await supabaseClient
+      .from("privileges")
+      .select("*")
+      .eq("family_id", currentMember.family_id)
+      .eq("active", true);
+
+    if (error) throw error;
+
+    const { data: memberships, error: membershipError } =
+      await supabaseClient
+        .from("privilege_members")
+        .select("privilege_id")
+        .eq("family_id", currentMember.family_id)
+        .eq("user_id", currentMember.user_id);
+
+    if (membershipError) throw membershipError;
+
+    const { data: unlocks, error: unlockError } =
+      await supabaseClient
+        .from("privilege_unlocks")
+        .select("privilege_id")
+        .eq("family_id", currentMember.family_id)
+        .eq("user_id", currentMember.user_id);
+
+    if (unlockError) throw unlockError;
+
+    const memberPrivilegeIds = new Set(
+      memberships.map(item => item.privilege_id)
+    );
+
+    const unlockedIds = new Set(
+      unlocks.map(item => item.privilege_id)
+    );
+
+    const visiblePrivileges = privileges.filter(privilege => {
+      return (
+        memberPrivilegeIds.has(privilege.id) ||
+        privilege.target_user_id === currentMember.user_id
+      );
+    });
+
+    loading.style.display = "none";
+
+    if (visiblePrivileges.length === 0) {
+      list.innerHTML =
+        '<p class="muted">Aucun privilège disponible pour le moment.</p>';
+      return;
+    }
+
+    visiblePrivileges.forEach(privilege => {
+      const unlocked = unlockedIds.has(privilege.id);
+
+      const item = document.createElement("div");
+      item.className = "challenge";
+
+      item.innerHTML = `
+        <div class="emoji">${unlocked ? "🎉" : "🔒"}</div>
+        <div class="challenge-content">
+          <strong>${privilege.title}</strong>
+          <p class="muted">
+            ${privilege.description || ""}
+          </p>
+          <span class="reward">
+            ${unlocked
+              ? "Privilège débloqué !"
+              : privilege.points_required + " points nécessaires"}
+          </span>
+        </div>
+      `;
+
+      list.appendChild(item);
+    });
+
+  } catch (error) {
+    console.error("Erreur de chargement des privilèges :", error);
+    loading.textContent =
+      "Impossible de charger tes privilèges. Réessaie plus tard.";
+  }
+}
     async function initPage() {
 
       const {
