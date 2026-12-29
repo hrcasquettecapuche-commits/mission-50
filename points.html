@@ -1,69 +1,405 @@
+
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#315b42"><title>Mes points – MISSION 50</title>
-<style>
-:root{--bg:#f4f3e9;--ink:#243329;--green:#426b50;--soft:#e3f0e5;--card:#fffef8;--muted:#6b756c}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
-header{padding:24px 20px 8px;max-width:760px;margin:auto}
-main{max-width:760px;margin:auto;padding:12px 20px 40px}
-h1{font-size:27px;margin:6px 0}h2{font-size:20px;margin:0 0 12px}
-p{line-height:1.5}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:bold;color:var(--green)}
-.card{background:var(--card);border-radius:20px;padding:20px;margin:0 0 16px;box-shadow:0 4px 18px #263b2410}
-.back{display:inline-block;text-decoration:none;color:var(--green);font-weight:bold;margin-bottom:12px}
-.muted{color:var(--muted);font-size:13px}.big{font-size:38px;font-weight:800;color:var(--green);margin:8px 0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tile{display:block;color:inherit;text-decoration:none;background:var(--card);border-radius:18px;padding:18px;box-shadow:0 4px 18px #263b2410;min-height:150px}
-.tile .emoji{font-size:30px}.tile h2{margin:10px 0 6px}.tile p{font-size:13px;color:var(--muted);margin:0}
-.bar{height:10px;background:#e4e9e2;border-radius:20px;overflow:hidden;margin:12px 0}.bar span{display:block;height:100%;background:#80a887;border-radius:20px}
-.milestone{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #e7e9e1}
-.milestone:last-child{border:0}.dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:bold;color:var(--green);flex:none}
-.milestone strong{display:block}.status{margin-left:auto;font-size:12px;color:var(--green);font-weight:bold;white-space:nowrap}
-.notice{background:#edf5ef;border:1px solid #d5e5d9;border-radius:14px;padding:14px;font-size:13px;line-height:1.5}
-button{border:0;border-radius:12px;padding:12px 16px;background:#a5c4a4;color:#203a29;font-weight:bold;font-size:15px}
-@media(max-width:480px){.grid{grid-template-columns:1fr}.tile{min-height:unset}}
-</style></head><body>
-<header><a class="back" href="parcours.html">← Tous les parcours</a>
-<div class="eyebrow">MISSION 50 · PARCOURS</div><h1>Mes points</h1><p class="muted">Tes points s'accumulent et te rapprochent de nouveaux paliers.</p></header>
-<main><div id="loading"><div class="card"><span class="muted">Chargement de tes données…</span></div></div>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#315b42">
 
-<div class="card"><div class="eyebrow">TON TOTAL PERSONNEL</div><div class="big" id="personalTotal">—</div><p class="muted">points cumulés depuis le début de MISSION 50</p></div>
-<div class="card"><h2>Mes objectifs</h2><div id="pointMilestones"></div></div>
-</main>
+  <link rel="stylesheet" href="commun.css">
+  <link rel="stylesheet" href="menu.css">
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SUPABASE_URL = "https://zbnaslwgfsbcwubbwbcj.supabase.co";
-const SUPABASE_KEY = "sb_publishable_zOT3Ksgaq6y15mkqrjVOOg_Hlr14C1Z";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let currentMember = null;
-const todayKey = () => new Date().toLocaleDateString('sv-SE');
-function showError(message){
-  document.getElementById("loading").innerHTML =
-    '<div class="notice">' + message + '</div><p><a class="back" href="index.html">← Retour à MISSION 50</a></p>';
-}
+  <title>Mes points – MISSION 50</title>
 
-async function loadPageData(){
- const {data:rows,error}=await supabaseClient.from("mission_completions").select("points_awarded")
-  .eq("family_id",currentMember.family_id).eq("user_id",currentMember.user_id);
- if(error){showError("Erreur de chargement : "+error.message);return;}
- const total=(rows||[]).reduce((s,r)=>s+Number(r.points_awarded||0),0);
- document.getElementById("personalTotal").textContent=total.toLocaleString("fr-FR")+" pts";
- const targets=[500,1000,2000,5000,10000];
- const next=targets.find(n=>n>total);
- document.getElementById("pointMilestones").innerHTML=targets.map((n,i)=>`<div class="milestone"><div class="dot">${i+1}</div><div><strong>${n.toLocaleString("fr-FR")} points</strong><span class="muted">${["Premier palier","Ça monte !","Belle progression","Gros objectif","Cap des 10 000"][i]}</span></div><span class="status">${total>=n?"✓ Atteint":"À atteindre"}</span></div>`).join("")+
- (next?`<p class="muted">Encore ${(next-total).toLocaleString("fr-FR")} points pour le prochain objectif.</p>`:"<p class='notice'>Tous les objectifs affichés sont atteints. De nouveaux paliers pourront être ajoutés.</p>");
-}
-\nasync function initPage(){
-  const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
-  if(sessionError || !session){location.href="index.html";return;}
-  const {data:member,error}=await supabaseClient.from("family_members")
-    .select("user_id,display_name,role,family_id").eq("user_id",session.user.id).single();
-  if(error || !member){showError("Impossible de retrouver ton profil familial. Reconnecte-toi depuis MISSION 50.");return;}
-  currentMember=member;
-  const n=document.getElementById("memberName"); if(n)n.textContent=member.display_name;
-  await loadPageData();
-}
-window.addEventListener("load",initPage);
-</script>
+  <style>
+    :root {
+      --bg: #f4f3e9;
+      --ink: #243329;
+      --green: #426b50;
+      --soft: #e3f0e5;
+      --card: #fffef8;
+      --muted: #6b756c;
+    }
 
-</body></html>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Arial, sans-serif;
+    }
+
+    .page-heading {
+      padding: 20px 20px 8px;
+      max-width: 760px;
+      margin: auto;
+    }
+
+    main {
+      max-width: 760px;
+      margin: auto;
+      padding: 12px 20px 40px;
+    }
+
+    h1 {
+      font-size: 27px;
+      margin: 6px 0;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin: 0 0 12px;
+    }
+
+    p {
+      line-height: 1.5;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 2px;
+      font-weight: bold;
+      color: var(--green);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 20px;
+      margin: 0 0 16px;
+      box-shadow: 0 4px 18px #263b2410;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .big {
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--green);
+      margin: 8px 0;
+    }
+
+    .bar {
+      height: 12px;
+      background: #e4e9e2;
+      border-radius: 20px;
+      overflow: hidden;
+      margin: 14px 0;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      background: #80a887;
+      border-radius: 20px;
+      transition: width .3s ease;
+    }
+
+    .milestone {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid #e7e9e1;
+    }
+
+    .milestone:last-child {
+      border: 0;
+    }
+
+    .dot {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--soft);
+      font-weight: bold;
+      color: var(--green);
+      flex: none;
+    }
+
+    .milestone strong {
+      display: block;
+    }
+
+    .status {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--green);
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .notice {
+      background: #edf5ef;
+      border: 1px solid #d5e5d9;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media(max-width:480px) {
+      .milestone {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- MENU COMMUN -->
+  <div id="sharedMenu"></div>
+
+  <header class="page-heading">
+    <div class="eyebrow">MISSION 50 · PARCOURS</div>
+    <h1>Mes points</h1>
+    <p class="muted">
+      Chaque mission accomplie te rapproche de la prochaine récompense.
+    </p>
+  </header>
+
+  <main>
+
+    <div id="loading" class="card">
+      <span class="muted">Chargement de tes points…</span>
+    </div>
+
+    <section class="card">
+      <div class="eyebrow">TON TOTAL PERSONNEL</div>
+      <div class="big" id="totalPoints">—</div>
+      <p class="muted">points cumulés depuis le début de MISSION 50</p>
+    </section>
+
+    <section class="card">
+      <h2>Prochaine étape</h2>
+
+      <div class="big" id="nextGoal">—</div>
+
+      <p id="remaining" class="muted"></p>
+
+      <div class="bar">
+        <span id="pointsBar" style="width:0%"></span>
+      </div>
+
+      <p id="progressText" class="muted"></p>
+    </section>
+
+    <section class="card">
+      <h2>Mes paliers</h2>
+      <div id="milestones"></div>
+    </section>
+
+    <div class="notice">
+      Tes points sont personnels. Ils s'ajoutent à ton total
+      chaque fois que tu valides une mission. Les paliers atteints
+      restent visibles dans ton historique de progression.
+    </div>
+
+  </main>
+
+  <script src="menu.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    const SUPABASE_URL =
+      "https://zbnaslwgfsbcwubbwbcj.supabase.co";
+
+    const SUPABASE_KEY =
+      "sb_publishable_zOT3Ksgaq6y15mkqrjVOOg_Hlr14C1Z";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    let currentMember = null;
+
+    const targets = [
+      500,
+      1000,
+      2000,
+      5000,
+      10000
+    ];
+
+    function showError(message) {
+      document.getElementById("loading").innerHTML =
+        '<div class="notice">' + message + '</div>' +
+        '<p><a href="index.html">← Retour à MISSION 50</a></p>';
+    }
+
+    async function loadPageData() {
+
+      const { data: rows, error } = await supabaseClient
+        .from("mission_completions")
+        .select("points_awarded")
+        .eq("family_id", currentMember.family_id)
+        .eq("user_id", currentMember.user_id);
+
+      if (error) {
+        showError("Erreur de chargement des points : " + error.message);
+        return;
+      }
+
+      const total = (rows || []).reduce(
+        (sum, row) => sum + Number(row.points_awarded || 0),
+        0
+      );
+
+      document.getElementById("loading").style.display = "none";
+
+      document.getElementById("totalPoints").textContent =
+        total.toLocaleString("fr-FR") + " pts";
+
+      const next = targets.find(t => t > total);
+      const previous = targets.filter(t => t <= total).pop() || 0;
+
+      if (next) {
+
+        const progress =
+          ((total - previous) / (next - previous)) * 100;
+
+        document.getElementById("nextGoal").textContent =
+          next.toLocaleString("fr-FR") + " pts";
+
+        document.getElementById("remaining").textContent =
+          "Encore " + (next - total).toLocaleString("fr-FR") +
+          " points pour atteindre ce palier.";
+
+        document.getElementById("pointsBar").style.width =
+          Math.max(0, Math.min(100, progress)) + "%";
+
+        document.getElementById("progressText").textContent =
+          Math.floor(progress) + "% du chemin parcouru.";
+
+      } else {
+
+        document.getElementById("nextGoal").textContent =
+          "10 000 pts";
+
+        document.getElementById("remaining").textContent =
+          "Tous les paliers proposés sont atteints !";
+
+        document.getElementById("pointsBar").style.width = "100%";
+
+        document.getElementById("progressText").textContent =
+          "Félicitations pour cette progression !";
+      }
+
+      const labels = [
+        "Première récompense",
+        "En route vers le sommet",
+        "Persévérance",
+        "Champion",
+        "Légende MISSION 50"
+      ];
+
+      document.getElementById("milestones").innerHTML =
+        targets.map((target, index) => `
+          <div class="milestone">
+            <div class="dot">${index + 1}</div>
+
+            <div>
+              <strong>
+                ${target.toLocaleString("fr-FR")} points
+              </strong>
+
+              <span class="muted">
+                ${labels[index]}
+              </span>
+            </div>
+
+            <span class="status">
+              ${total >= target ? "✓ Atteint" : "À débloquer"}
+            </span>
+          </div>
+        `).join("");
+    }
+
+    async function loadSharedMenu() {
+
+      const host = document.getElementById("sharedMenu");
+
+      const response = await fetch("menu.html");
+
+      if (!response.ok) {
+        throw new Error("Impossible de charger le menu partagé.");
+      }
+
+      host.innerHTML = await response.text();
+
+      if (typeof afficherDateMenu === "function") {
+        afficherDateMenu();
+      }
+
+      const name = document.getElementById("connectedName");
+
+      if (name) {
+        name.textContent = currentMember.display_name;
+      }
+
+      document.querySelectorAll(".admin-only").forEach(button => {
+        button.classList.toggle(
+          "visible",
+          currentMember.role === "admin"
+        );
+      });
+
+      [
+        "navToday",
+        "navMissions",
+        "navHistory",
+        "navAdmin"
+      ].forEach(id => {
+        document.getElementById(id)?.classList.remove("active");
+      });
+
+      document.getElementById("navParcours")?.classList.add("active");
+    }
+
+    async function initPage() {
+
+      const {
+        data: { session },
+        error: sessionError
+      } = await supabaseClient.auth.getSession();
+
+      if (sessionError || !session) {
+        location.href = "index.html";
+        return;
+      }
+
+      const { data: member, error } = await supabaseClient
+        .from("family_members")
+        .select("user_id,display_name,role,family_id")
+        .eq("user_id", session.user.id)
+        .single();
+
+      if (error || !member) {
+        showError(
+          "Impossible de retrouver ton profil familial. Reconnecte-toi depuis MISSION 50."
+        );
+        return;
+      }
+
+      currentMember = member;
+      window.currentMember = member;
+
+      await loadSharedMenu();
+      await loadPageData();
+    }
+
+    window.addEventListener("load", initPage);
+  </script>
+
+</body>
+</html>
