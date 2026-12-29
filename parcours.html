@@ -185,12 +185,87 @@ h1 {
     let currentMember = null;
 
     function showError(message) {
-      document.getElementById("loading").innerHTML =
-        '<div class="notice">' + message + '</div>' +
-        '<p><a href="index.html">← Retour à MISSION 50</a></p>';
+  document.querySelector("main").innerHTML =
+    '<div class="notice">' + message + '</div>' +
+    '<p><a href="index.html">← Retour à MISSION 50</a></p>';
+}
+    async function loadStreakSummary() {
+
+  const { data: rows, error } = await supabaseClient
+    .from("mission_completions")
+    .select("points_awarded,completed_on")
+    .eq("family_id", currentMember.family_id)
+    .eq("user_id", currentMember.user_id);
+
+  if (error) {
+    console.error("Erreur régularité :", error);
+    return;
+  }
+
+  const totals = {};
+
+  (rows || []).forEach(row => {
+    totals[row.completed_on] =
+      (totals[row.completed_on] || 0) +
+      Number(row.points_awarded || 0);
+  });
+
+  const key = date => date.toLocaleDateString("sv-SE");
+
+  const today = new Date();
+  today.setHours(12, 0, 0, 0);
+
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+
+  let streak = 1;
+
+  if (totals[key(today)] >= 50 || totals[key(yesterday)] >= 50) {
+
+    let cursor = totals[key(today)] >= 50
+      ? new Date(today)
+      : new Date(yesterday);
+
+    streak = 0;
+
+    while (totals[key(cursor)] >= 50) {
+      streak++;
+      cursor.setDate(cursor.getDate() - 1);
     }
 
-    
+    if (totals[key(today)] < 50) {
+      streak++;
+    }
+  }
+
+  // Calcul du meilleur record
+  const dates = Object.keys(totals).sort();
+
+  let best = 0;
+  let run = 0;
+
+  if (dates.length) {
+    let cursor = new Date(dates[0] + "T12:00:00");
+    const end = new Date(dates[dates.length - 1] + "T12:00:00");
+
+    while (cursor <= end) {
+      run = totals[key(cursor)] >= 50 ? run + 1 : 0;
+      best = Math.max(best, run);
+      cursor.setDate(cursor.getDate() + 1);
+    }
+  }
+
+  document.getElementById("currentStreak").textContent =
+    streak + " jour" + (streak > 1 ? "s" : "") + " consécutif" + (streak > 1 ? "s" : "");
+
+  document.getElementById("streakMessage").textContent =
+    streak === 1 && totals[key(yesterday)] < 50
+      ? "Nouveau départ !"
+      : "";
+
+  document.getElementById("bestStreak").textContent =
+    "🏆 Score à battre : " + best + " jour" + (best > 1 ? "s" : "");
+}
 
     async function loadSharedMenu() {
       const host = document.getElementById("sharedMenu");
@@ -255,6 +330,7 @@ h1 {
       window.currentMember = member;
 
       await loadSharedMenu();
+      await loadStreakSummary();
 
       const name = document.getElementById("memberName");
 
