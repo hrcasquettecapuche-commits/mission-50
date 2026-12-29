@@ -313,7 +313,19 @@ async function loadPrivileges() {
         .eq("user_id", currentMember.user_id);
 
     if (unlockError) throw unlockError;
+const { data: completions, error: pointsError } =
+  await supabaseClient
+    .from("mission_completions")
+    .select("points_awarded")
+    .eq("family_id", currentMember.family_id)
+    .eq("user_id", currentMember.user_id);
 
+if (pointsError) throw pointsError;
+
+const totalPoints = completions.reduce(
+  (sum, item) => sum + (item.points_awarded || 0),
+  0
+);
     const memberPrivilegeIds = new Set(
       memberships.map(item => item.privilege_id)
     );
@@ -353,7 +365,7 @@ async function loadPrivileges() {
           <span class="reward">
             ${unlocked
               ? "Privilège débloqué !"
-              : privilege.points_required + " points nécessaires"}
+              : `${totalPoints} / ${privilege.points_required} points`}
           </span>
         </div>
       `;
