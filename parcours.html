@@ -129,19 +129,10 @@ h1 {
   <!-- MENU COMMUN -->
   <div id="sharedMenu"></div>
 
-  <header class="page-heading">
-  <h1>Mes parcours</h1>
-  <p class="muted">
-    Quatre chemins pour progresser, gagner des points et relever des défis.
-  </p>
-</header>
+ 
 
   <main>
-    <div id="loading">
-      <div class="card">
-        <span class="muted">Chargement de tes données…</span>
-      </div>
-    </div>
+    
 
     <div class="grid">
 
@@ -192,14 +183,7 @@ h1 {
         '<p><a href="index.html">← Retour à MISSION 50</a></p>';
     }
 
-    async function loadPageData() {
-      document.getElementById("loading").innerHTML =
-        '<div class="card">' +
-        '<div class="eyebrow">TON ESPACE</div>' +
-        '<h2>Bienvenue <span id="memberName"></span> !</h2>' +
-        '<p>Choisis un parcours pour découvrir ta progression et tes prochains objectifs.</p>' +
-        '</div>';
-    }
+    
 
     async function loadSharedMenu() {
       const host = document.getElementById("sharedMenu");
