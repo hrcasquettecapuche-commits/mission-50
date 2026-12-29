@@ -400,6 +400,7 @@ async function loadPrivileges() {
       window.currentMember = member;
 
       await loadSharedMenu();
+      await loadPrivileges();
     }
 
     window.addEventListener("load", initPage);
