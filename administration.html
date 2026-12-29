@@ -2,572 +2,793 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#315b42">
-  <link rel="icon" type="image/png" href="mission50.png">
-  <link rel="apple-touch-icon" href="mission50.png">
-  <title>Administration – MISSION 50</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    const SUPABASE_URL = "https://zbnaslwgfsbcwubbwbcj.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_zOT3Ksgaq6y15mkqrjVOOg_Hlr14C1";
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  </script>
-  <link rel="stylesheet" href="commun.css">
-  <link rel="stylesheet" href="menu.css">
-  <script src="menu.js" defer></script>
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #f4f3e9; color: #243329; font-family: Arial, sans-serif; }
-    main { max-width: 760px; margin: auto; padding: 18px 20px 40px; }
-    h1 { font-size: 28px; margin: 8px 0 18px; }
-    h2 { font-size: 21px; margin-top: 0; }
-    .card { background: #fffef8; border-radius: 20px; padding: 22px; margin-bottom: 18px; box-shadow: 0 3px 15px #263b2410; }
-    label { display: block; font-size: 14px; font-weight: bold; margin: 12px 0 5px; }
-    input, select, textarea { width: 100%; padding: 12px; border: 1px solid #ccd4c8; border-radius: 10px; font-size: 16px; background: white; color: #243329; }
-    textarea { min-height: 78px; resize: vertical; }
-    button { border: 0; border-radius: 12px; padding: 12px 16px; background: #a5c4a4; color: #203a29; font-weight: bold; font-size: 14px; cursor: pointer; }
-    button:disabled { opacity: .5; cursor: wait; }
-    .primary { width: 100%; margin-top: 16px; padding: 15px; font-size: 16px; }
-    .muted { color: #68776a; font-size: 13px; line-height: 1.5; }
-    .privilege { border: 1px solid #e1e5d9; border-radius: 14px; padding: 15px; margin-top: 12px; }
-    .privilege-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
-    .danger { background: #f2d4d0; color: #8b2929; }
-    .secondary { background: #e8ece6; color: #35483a; }
-    .status { font-size: 12px; font-weight: bold; border-radius: 20px; padding: 5px 9px; background: #e3f0e5; color: #426b50; white-space: nowrap; }
-    .status.off { background: #eee; color: #666; }
-    #loginMessage { color: #a12626; }
-    .hidden { display: none !important; }
-    .admin-tabs { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 18px; }
-    .admin-tabs button.active { background:#315b42; color:white; }
-    .mission-row { border-bottom:1px solid #e1e5d9; padding:14px 0; }
-    .mission-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
-    .mission-actions .danger { background:#f2d4d0; color:#8b2929; }
-    .editor-grid { display:grid; grid-template-columns:1fr; gap:4px; }
-    .checkline { display:flex; align-items:center; gap:8px; font-weight:normal; }
-    .checkline input { width:auto; margin:0; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administration - MISSION 50</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<link rel="stylesheet" href="commun.css">
+<link rel="stylesheet" href="menu.css">
+<script src="menu.js" defer></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#f4f3e9;
+  color:#243329;
+  font-family:Arial,sans-serif;
+}
+main{
+  max-width:700px;
+  margin:auto;
+  padding:20px;
+}
+h1{font-size:27px}
+h2{font-size:21px}
+.card{
+  background:#fffef8;
+  border-radius:20px;
+  padding:20px;
+  margin-bottom:18px;
+  box-shadow:0 3px 15px #263b2410;
+}
+button{
+  border:0;
+  border-radius:12px;
+  padding:12px 15px;
+  background:#a5c4a4;
+  color:#203a29;
+  font-weight:bold;
+  font-size:14px;
+  cursor:pointer;
+}
+button:disabled{opacity:.5}
+input,select,textarea{
+  width:100%;
+  padding:12px;
+  margin:7px 0 14px;
+  border:1px solid #ccd4c8;
+  border-radius:10px;
+  font-size:15px;
+  background:white;
+}
+input[type="checkbox"]{
+  width:auto;
+  margin:5px 8px 5px 0;
+}
+label{
+  display:block;
+  font-size:14px;
+  font-weight:bold;
+}
+.small{
+  font-size:13px;
+  color:#6b756c;
+}
+.hidden{display:none!important}
+.tabs{
+  display:flex;
+  gap:8px;
+  margin:20px 0;
+}
+.tabs button{
+  flex:1;
+  background:#e2e9df;
+}
+.tabs button.active{
+  background:#496e50;
+  color:white;
+}
+.primary{
+  width:100%;
+  margin-top:8px;
+  padding:15px;
+}
+.secondary{
+  background:#e5e5e5;
+  margin-top:8px;
+}
+.danger{
+  background:#f2d4d0;
+  color:#8b2929;
+}
+.item{
+  border-bottom:1px solid #e1e5d9;
+  padding:15px 0;
+}
+.item:last-child{border-bottom:0}
+.actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:10px;
+}
+.member-choice{
+  display:flex;
+  align-items:center;
+  font-weight:normal;
+  margin:8px 0;
+}
+.member-choice input{margin:0 8px 0 0}
+</style>
 </head>
+
 <body>
-  <div id="sharedMenu"></div>
 
-  <main>
-    <div id="loading" class="card">Vérification de la connexion…</div>
-    <div id="denied" class="card hidden">
-      <h2>Accès réservé</h2>
-      <p>Cette page est réservée à l'administratrice de MISSION 50.</p>
-      <button onclick="window.location.href='index.html'">Retour à MISSION 50</button>
-    </div>
+<div id="sharedMenu"></div>
 
-    <div id="adminContent" class="hidden">
-      <h1>⚙️ Administration</h1>
-      <div class="admin-tabs">
-        <button id="tabMissions" class="active" onclick="showAdminSection('missions')">📋 Gestion des missions</button>
-        <button id="tabPrivileges" onclick="showAdminSection('privileges')">🎁 Gestion des privilèges</button>
+<main>
+
+<h1>⚙️ Administration</h1>
+<p class="small">Gestion de MISSION 50 et des privilèges de la famille.</p>
+
+<div id="accessMessage" class="card hidden"></div>
+
+<div id="adminContent" class="hidden">
+
+  <div class="tabs">
+    <button id="tabMissions" class="active" onclick="showTab('missions')">
+      Missions
+    </button>
+    <button id="tabPrivileges" onclick="showTab('privileges')">
+      Privilèges
+    </button>
+  </div>
+
+  <!-- GESTION DES MISSIONS -->
+
+  <section id="missionsPanel">
+
+    <div class="card">
+      <h2 id="missionFormTitle">➕ Créer une mission</h2>
+
+      <label>Nom de la mission</label>
+      <input id="missionName" placeholder="Ex : Ranger la cuisine">
+
+      <label>Nombre de points</label>
+      <input id="missionPoints" type="number" min="1" value="10">
+
+      <label>Nature de la mission</label>
+      <select id="missionMode" onchange="toggleMissionRecipients()">
+        <option value="collective">Collective – une seule validation pour tous</option>
+        <option value="individual">Individuelle – chacun gagne ses points</option>
+      </select>
+
+      <div id="missionRecipientsBox" class="hidden">
+        <label>Qui doit réaliser cette mission ?</label>
+
+        <label class="member-choice">
+          <input type="checkbox" id="assignAllMembers"
+            onchange="toggleAllMembers()">
+          Toute la famille
+        </label>
+
+        <div id="missionMembers"></div>
       </div>
 
-      <section id="missionsAdminSection">
-        <div class="card">
-          <h2>⚙️ Administration des missions</h2>
-          <p class="muted">Retrouve ici les missions actives de la famille. Tu peux les modifier ou les supprimer comme auparavant.</p>
-          <div id="adminMissionList" class="muted">Chargement des missions…</div>
+      <label>Thème de la mission</label>
+      <select id="missionCategory">
+        <option value="Cuisine">🍳 Cuisine</option>
+        <option value="Chambre">🛏️ Chambre</option>
+        <option value="Salon">🛋️ Salon</option>
+        <option value="Salle de bain">🚿 Salle de bain</option>
+        <option value="Linge">🧺 Linge</option>
+        <option value="Autres">🧹 Autres</option>
+      </select>
+
+      <label>Délai avant de refaire cette mission</label>
+      <select id="missionCooldown">
+        <option value="0">Dès le lendemain</option>
+        <option value="2">Après 2 jours</option>
+        <option value="3">Après 3 jours</option>
+        <option value="4">Après 4 jours</option>
+        <option value="7">Après 7 jours</option>
+        <option value="14">Après 14 jours</option>
+        <option value="30">Après 30 jours</option>
+      </select>
+
+      <label>Type de mission</label>
+      <select id="missionType" onchange="toggleDuration()">
+        <option value="check">À cocher une fois terminée</option>
+        <option value="timer">Avec chronomètre</option>
+      </select>
+
+      <div id="durationBox" class="hidden">
+        <label>Durée en minutes</label>
+        <input id="missionDuration" type="number" min="1" value="10">
+      </div>
+
+      <label>Répétition</label>
+      <select id="missionRepeat" onchange="toggleDays()">
+        <option value="daily">Tous les jours</option>
+        <option value="weekly">Certains jours de la semaine</option>
+        <option value="once">Une date précise</option>
+      </select>
+
+      <div id="daysBox" class="hidden">
+        <label>Jours concernés</label>
+        <div id="missionDays">
+          <label class="member-choice"><input type="checkbox" value="1"> Lundi</label>
+          <label class="member-choice"><input type="checkbox" value="2"> Mardi</label>
+          <label class="member-choice"><input type="checkbox" value="3"> Mercredi</label>
+          <label class="member-choice"><input type="checkbox" value="4"> Jeudi</label>
+          <label class="member-choice"><input type="checkbox" value="5"> Vendredi</label>
+          <label class="member-choice"><input type="checkbox" value="6"> Samedi</label>
+          <label class="member-choice"><input type="checkbox" value="0"> Dimanche</label>
         </div>
-        <div id="missionEditorCard" class="card hidden">
-          <h2>✏️ Modifier une mission</h2>
-          <label for="editName">Titre de la mission</label>
-          <input id="editName" type="text">
-          <label for="editPoints">Nombre de points</label>
-          <input id="editPoints" type="number" min="1" step="1">
-          <label for="editMissionMode">Nature de la mission</label>
-          <select id="editMissionMode" onchange="toggleEditMissionRecipients()">
-            <option value="collective">Collective – une seule validation pour tous</option>
-            <option value="individual">Individuelle – chacun gagne ses points</option>
-          </select>
-          <div id="editMissionRecipientsBox" class="hidden">
-            <label class="checkline"><input type="checkbox" id="editAssignAllMembers" onchange="toggleEditAllMembers()"> Toute la famille</label>
-            <div id="editIndividualMembers"></div>
-          </div>
-          <label for="editCategory">Thème de la mission</label>
-          <select id="editCategory">
-            <option value="Cuisine">🍳 Cuisine</option>
-            <option value="Chambre">🛏️ Chambre</option>
-            <option value="Salon">🛋️ Salon</option>
-            <option value="Salle de bain">🚿 Salle de bain</option>
-            <option value="Linge">🧺 Linge</option>
-            <option value="Autres">🧹 Autres</option>
-          </select>
-          <label for="editCooldown">Délai avant de refaire cette mission</label>
-          <select id="editCooldown">
-            <option value="0">Dès le lendemain</option>
-            <option value="2">Après 2 jours</option>
-            <option value="3">Après 3 jours</option>
-            <option value="4">Après 4 jours</option>
-            <option value="7">Après 7 jours</option>
-            <option value="14">Après 14 jours</option>
-            <option value="30">Après 30 jours</option>
-          </select>
-          <label for="editType">Type de mission</label>
-          <select id="editType" onchange="toggleEditDuration()">
-            <option value="check">À cocher</option>
-            <option value="timer">Avec chronomètre</option>
-          </select>
-          <div id="editDurationBox" class="hidden">
-            <label for="editDuration">Durée en minutes</label>
-            <input id="editDuration" type="number" min="1">
-          </div>
-          <label for="editRepeat">Répétition</label>
-          <select id="editRepeat" onchange="toggleEditDays()">
-            <option value="daily">Tous les jours</option>
-            <option value="weekly">Certains jours</option>
-            <option value="once">Une date précise</option>
-          </select>
-          <div id="editDaysBox" class="hidden">
-            <label>Jours concernés</label>
-            <div id="editDays"></div>
-          </div>
-          <div id="editDateBox" class="hidden">
-            <label for="editDate">Date de la mission</label>
-            <input id="editDate" type="date">
-          </div>
-          <button class="primary" onclick="saveMissionEdits()">Enregistrer les modifications</button>
-          <button class="secondary primary" onclick="closeMissionEditor()">Annuler</button>
-          <p id="missionMessage" class="muted" aria-live="polite"></p>
-        </div>
-      </section>
+      </div>
 
-      <section id="privilegesAdminSection" class="hidden">
-        <div class="card">
-          <h2 id="formTitle">✨ Créer un privilège</h2>
-          <p class="muted">Un privilège est débloqué individuellement dès qu'un membre atteint le nombre de points demandé. Une fois débloqué, il reste acquis.</p>
+      <div id="dateBox" class="hidden">
+        <label>Date de la mission</label>
+        <input id="missionDate" type="date">
+      </div>
 
-          <label for="privilegeTitle">Nom du privilège</label>
-          <input id="privilegeTitle" maxlength="100" placeholder="Ex. Choisir le repas du soir">
+      <button class="primary" onclick="saveMission()">
+        Enregistrer la mission
+      </button>
 
-          <label for="privilegeDescription">Description</label>
-          <textarea id="privilegeDescription" maxlength="500" placeholder="Décris ce que le privilège permet."></textarea>
-
-          <label for="privilegePoints">Points nécessaires</label>
-          <input id="privilegePoints" type="number" min="1" step="1" value="500">
-
-          <label for="privilegeTarget">Bénéficiaire</label>
-          <select id="privilegeTarget">
-            <option value="">Toute la famille (déblocage individuel)</option>
-          </select>
-          <p class="muted">« Toute la famille » signifie que chaque membre débloque ce privilège lorsqu'il atteint lui-même le seuil.</p>
-
-          <button id="saveButton" class="primary" onclick="savePrivilege()">Créer le privilège</button>
-          <button id="cancelEditButton" class="secondary primary hidden" onclick="resetForm()">Annuler la modification</button>
-          <p id="formMessage" class="muted" aria-live="polite"></p>
-        </div>
-
-        <div class="card">
-          <h2>🎁 Privilèges de la famille</h2>
-          <div id="privilegeList" class="muted">Chargement…</div>
-        </div>
-      </section>
+      <button id="cancelMissionEdit" class="primary secondary hidden"
+        onclick="resetMissionForm()">
+        Annuler la modification
+      </button>
     </div>
-  </main>
+
+    <div class="card">
+      <h2>📋 Missions enregistrées</h2>
+      <div id="missionList">Chargement...</div>
+    </div>
+
+  </section>
+
+  <!-- GESTION DES PRIVILEGES -->
+
+  <section id="privilegesPanel" class="hidden">
+
+    <div class="card">
+      <h2 id="privilegeFormTitle">🎁 Créer un privilège</h2>
+
+      <label>Nom du privilège</label>
+      <input id="privilegeTitle" placeholder="Ex : Choisir le film du soir">
+
+      <label>Description</label>
+      <textarea id="privilegeDescription" rows="3"
+        placeholder="Décris le privilège..."></textarea>
+
+      <label>Nombre de points nécessaires</label>
+      <input id="privilegePoints" type="number" min="1" value="50">
+
+      <label>Pour qui ?</label>
+      <select id="privilegeTarget">
+        <option value="">Toute la famille</option>
+      </select>
+
+      <button class="primary" onclick="savePrivilege()">
+        Enregistrer le privilège
+      </button>
+
+      <button id="cancelPrivilegeEdit" class="primary secondary hidden"
+        onclick="resetPrivilegeForm()">
+        Annuler la modification
+      </button>
+    </div>
+
+    <div class="card">
+      <h2>🎁 Privilèges enregistrés</h2>
+      <div id="privilegeList">Chargement...</div>
+    </div>
+
+  </section>
+
+</div>
+</main>
 
 <script>
+const SUPABASE_URL = "https://zbnaslwgfsbcwubbwbcj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_zOT3Ksgaq6y15mkqrjVOOg_Hlr14C1Z";
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
 let currentMember = null;
 let familyMembers = [];
+let missions = [];
+let privileges = [];
+let editingMissionId = null;
 let editingPrivilegeId = null;
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[c]));
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
 }
 
-async function initAdministration() {
-  const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
-  if (sessionError || !session) {
-    window.location.href = "index.html";
+function showMessage(message) {
+  alert(message);
+}
+
+function showTab(tab) {
+  const missionTab = tab === "missions";
+
+  document.getElementById("missionsPanel").classList.toggle("hidden", !missionTab);
+  document.getElementById("privilegesPanel").classList.toggle("hidden", missionTab);
+
+  document.getElementById("tabMissions").classList.toggle("active", missionTab);
+  document.getElementById("tabPrivileges").classList.toggle("active", !missionTab);
+}
+
+async function initialise() {
+  const { data: { session }, error } = await supabaseClient.auth.getSession();
+
+  if (error || !session) {
+    showAccessMessage("Tu dois être connectée à MISSION 50 pour accéder à cette page.");
     return;
   }
 
-  const { data: member, error } = await supabaseClient
+  const { data: member, error: memberError } = await supabaseClient
     .from("family_members")
     .select("user_id, display_name, role, family_id")
     .eq("user_id", session.user.id)
     .single();
 
-  if (error || !member || member.role !== "admin") {
-    document.getElementById("loading").classList.add("hidden");
-    document.getElementById("denied").classList.remove("hidden");
+  if (memberError || !member) {
+    showAccessMessage("Impossible de retrouver ton profil familial.");
     return;
   }
 
   currentMember = member;
   window.currentMember = member;
 
-  const menuResponse = await fetch("menu.html");
-  if (menuResponse.ok) {
-    document.getElementById("sharedMenu").innerHTML = await menuResponse.text();
-    if (typeof afficherDateMenu === "function") afficherDateMenu();
-    document.querySelectorAll(".admin-only").forEach(button => button.classList.add("visible"));
-    document.getElementById("navAdmin")?.classList.add("active");
+  if (member.role !== "admin") {
+    showAccessMessage("Cette page est réservée à l'administratrice.");
+    return;
   }
 
-  const { data: members, error: membersError } = await supabaseClient
+  document.getElementById("adminContent").classList.remove("hidden");
+
+  await loadFamilyMembers();
+  await loadMissions();
+  await loadPrivileges();
+
+  if (typeof syncSharedMenu === "function") {
+    syncSharedMenu("adminMissions");
+  }
+}
+
+function showAccessMessage(message) {
+  const box = document.getElementById("accessMessage");
+  box.textContent = message;
+  box.classList.remove("hidden");
+}
+
+async function loadFamilyMembers() {
+  const { data, error } = await supabaseClient
     .from("family_members")
     .select("user_id, display_name")
-    .eq("family_id", member.family_id)
+    .eq("family_id", currentMember.family_id)
     .order("display_name");
 
-  if (membersError) {
-    showMessage("Impossible de charger les membres : " + membersError.message, true);
-    return;
-  }
-
-  familyMembers = members || [];
-  const target = document.getElementById("privilegeTarget");
-  familyMembers.forEach(person => {
-    const option = document.createElement("option");
-    option.value = person.user_id;
-    option.textContent = person.display_name;
-    target.appendChild(option);
-  });
-
-  document.getElementById("loading").classList.add("hidden");
-  document.getElementById("adminContent").classList.remove("hidden");
-  buildMissionEditorChoices();
-  await loadAdminMissions();
-  await loadPrivileges();
-}
-
-let adminMissions = [];
-let editingMissionId = null;
-
-function showAdminSection(section) {
-  const missions = section === "missions";
-  document.getElementById("missionsAdminSection").classList.toggle("hidden", !missions);
-  document.getElementById("privilegesAdminSection").classList.toggle("hidden", missions);
-  document.getElementById("tabMissions").classList.toggle("active", missions);
-  document.getElementById("tabPrivileges").classList.toggle("active", !missions);
-}
-
-function buildMissionEditorChoices() {
-  const membersBox = document.getElementById("editIndividualMembers");
-  membersBox.innerHTML = familyMembers.map(person =>
-    `<label class="checkline"><input type="checkbox" class="editMissionMember" value="${escapeHTML(person.user_id)}"> ${escapeHTML(person.display_name)}</label>`
-  ).join("");
-
-  const days = [[1,"Lundi"],[2,"Mardi"],[3,"Mercredi"],[4,"Jeudi"],[5,"Vendredi"],[6,"Samedi"],[0,"Dimanche"]];
-  document.getElementById("editDays").innerHTML = days.map(([value,name]) =>
-    `<label class="checkline"><input type="checkbox" value="${value}"> ${name}</label>`
-  ).join("");
-}
-
-async function loadAdminMissions() {
-  const list = document.getElementById("adminMissionList");
-  const { data, error } = await supabaseClient.from("missions")
-    .select("*").eq("family_id", currentMember.family_id)
-    .eq("active", true).order("created_at", { ascending: true });
-
   if (error) {
-    list.textContent = "Erreur de chargement : " + error.message;
+    showMessage("Erreur de chargement des membres : " + error.message);
     return;
   }
 
-  adminMissions = data || [];
-  if (!adminMissions.length) {
-    list.textContent = "Aucune mission active.";
-    return;
-  }
+  familyMembers = data || [];
+  window.familyMembers = familyMembers;
 
-  list.innerHTML = adminMissions.map(m => `
-    <div class="mission-row">
-      <strong>${escapeHTML(m.title)}</strong>
-      <div class="muted">${m.points} points · ${m.mission_type === "timer" ? "Avec chronomètre" : "À cocher"}</div>
-      <div class="mission-actions">
-        <button onclick="openAdminMissionEditor('${m.id}')">✏️ Modifier</button>
-        <button class="danger" onclick="deleteAdminMission('${m.id}')">🗑 Supprimer</button>
-      </div>
-    </div>`).join("");
+  document.getElementById("missionMembers").innerHTML =
+    familyMembers.map(member => `
+      <label class="member-choice">
+        <input type="checkbox" class="missionMember"
+          value="${escapeHTML(member.user_id)}">
+        ${escapeHTML(member.display_name)}
+      </label>
+    `).join("");
+
+  document.getElementById("privilegeTarget").innerHTML =
+    '<option value="">Toute la famille</option>' +
+    familyMembers.map(member => `
+      <option value="${escapeHTML(member.user_id)}">
+        ${escapeHTML(member.display_name)}
+      </option>
+    `).join("");
 }
 
-function openAdminMissionEditor(id) {
-  const m = adminMissions.find(item => item.id === id);
-  if (!m) return;
+/* MISSIONS */
 
-  editingMissionId = id;
-  document.getElementById("editName").value = m.title || "";
-  document.getElementById("editPoints").value = m.points || 1;
-  document.getElementById("editMissionMode").value = m.mission_mode || "collective";
-  document.getElementById("editCategory").value = m.category || "Autres";
-  document.getElementById("editCooldown").value = String(m.cooldown_days ?? 0);
-  document.getElementById("editType").value = m.mission_type || "check";
-  document.getElementById("editDuration").value = m.duration_minutes || "";
-  document.getElementById("editRepeat").value = m.recurrence === "date" ? "once" : (m.recurrence || "daily");
-  document.getElementById("editDate").value = m.scheduled_date || "";
-
-  const assigned = m.assigned_members || [];
-  const allAssigned = familyMembers.length > 0 && familyMembers.every(person => assigned.includes(person.user_id));
-  document.getElementById("editAssignAllMembers").checked = allAssigned;
-
-  document.querySelectorAll(".editMissionMember").forEach(box => {
-    box.checked = assigned.includes(box.value);
-    box.disabled = allAssigned;
-  });
-
-  document.querySelectorAll("#editDays input").forEach(box => box.checked = (m.weekdays || []).includes(Number(box.value)));
-  toggleEditMissionRecipients();
-  toggleEditDuration();
-  toggleEditDays();
-
-  document.getElementById("missionEditorCard").classList.remove("hidden");
-  document.getElementById("missionMessage").textContent = "";
-  document.getElementById("missionEditorCard").scrollIntoView({behavior:"smooth",block:"start"});
+function toggleMissionRecipients() {
+  const individual = document.getElementById("missionMode").value === "individual";
+  document.getElementById("missionRecipientsBox").classList.toggle("hidden", !individual);
 }
 
-function closeMissionEditor() {
-  editingMissionId = null;
-  document.getElementById("missionEditorCard").classList.add("hidden");
-}
+function toggleAllMembers() {
+  const all = document.getElementById("assignAllMembers").checked;
 
-function toggleEditMissionRecipients() {
-  document.getElementById("editMissionRecipientsBox").classList.toggle("hidden", document.getElementById("editMissionMode").value !== "individual");
-}
-
-function toggleEditAllMembers() {
-  const all = document.getElementById("editAssignAllMembers").checked;
-  document.querySelectorAll(".editMissionMember").forEach(box => {
+  document.querySelectorAll(".missionMember").forEach(box => {
+    box.checked = all;
     box.disabled = all;
-    if (all) box.checked = false;
   });
 }
 
-function toggleEditDuration() {
-  document.getElementById("editDurationBox").classList.toggle("hidden", document.getElementById("editType").value !== "timer");
+function toggleDuration() {
+  document.getElementById("durationBox").classList.toggle(
+    "hidden",
+    document.getElementById("missionType").value !== "timer"
+  );
 }
 
-function toggleEditDays() {
-  const repeat = document.getElementById("editRepeat").value;
-  document.getElementById("editDaysBox").classList.toggle("hidden", repeat !== "weekly");
-  document.getElementById("editDateBox").classList.toggle("hidden", repeat !== "once");
+function toggleDays() {
+  const repeat = document.getElementById("missionRepeat").value;
+
+  document.getElementById("daysBox").classList.toggle("hidden", repeat !== "weekly");
+  document.getElementById("dateBox").classList.toggle("hidden", repeat !== "once");
 }
 
-async function saveMissionEdits() {
-  if (!editingMissionId) return;
+function resetMissionForm() {
+  editingMissionId = null;
 
-  const title = document.getElementById("editName").value.trim();
-  const points = Number(document.getElementById("editPoints").value);
-  const type = document.getElementById("editType").value;
-  const duration = Number(document.getElementById("editDuration").value);
-  const repeat = document.getElementById("editRepeat").value;
-  const date = document.getElementById("editDate").value;
-  const missionMode = document.getElementById("editMissionMode").value;
-  const all = document.getElementById("editAssignAllMembers").checked;
+  document.getElementById("missionFormTitle").textContent = "➕ Créer une mission";
+  document.getElementById("missionName").value = "";
+  document.getElementById("missionPoints").value = 10;
+  document.getElementById("missionMode").value = "collective";
+  document.getElementById("missionCategory").value = "Cuisine";
+  document.getElementById("missionCooldown").value = "0";
+  document.getElementById("missionType").value = "check";
+  document.getElementById("missionDuration").value = 10;
+  document.getElementById("missionRepeat").value = "daily";
+  document.getElementById("missionDate").value = "";
 
-  const assignedMembers = missionMode === "individual"
-    ? (all ? familyMembers.map(x => x.user_id) : [...document.querySelectorAll(".editMissionMember:checked")].map(x => x.value))
-    : [];
+  document.querySelectorAll(".missionMember").forEach(box => {
+    box.checked = false;
+    box.disabled = false;
+  });
 
-  const weekdays = [...document.querySelectorAll("#editDays input:checked")].map(x => Number(x.value));
+  document.getElementById("assignAllMembers").checked = false;
+  document.querySelectorAll("#missionDays input").forEach(box => box.checked = false);
 
-  if (!title || !Number.isInteger(points) || points <= 0) {
-    document.getElementById("missionMessage").textContent = "Vérifie le titre et le nombre de points.";
+  document.getElementById("cancelMissionEdit").classList.add("hidden");
+  toggleMissionRecipients();
+  toggleDuration();
+  toggleDays();
+}
+
+async function loadMissions() {
+  const { data, error } = await supabaseClient
+    .from("missions")
+    .select("*")
+    .eq("family_id", currentMember.family_id)
+    .eq("active", true)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    showMessage("Erreur de chargement des missions : " + error.message);
     return;
   }
+
+  missions = data || [];
+  renderMissions();
+}
+
+function renderMissions() {
+  const list = document.getElementById("missionList");
+
+  list.innerHTML = missions.map(m => `
+    <div class="item">
+      <strong>${escapeHTML(m.title)}</strong>
+      <div class="small">
+        ${m.points} points ·
+        ${m.mission_type === "timer" ? "Chronométrée" : "À cocher"} ·
+        ${escapeHTML(m.category || "Autres")}
+      </div>
+      <div class="small">
+        ${m.mission_mode === "individual" ? "Individuelle" : "Collective"}
+        ·
+        ${m.recurrence === "date" ? "Date précise" :
+          m.recurrence === "weekly" ? "Jours de la semaine" : "Tous les jours"}
+      </div>
+      <div class="actions">
+        <button onclick="editMission('${m.id}')">✏️ Modifier</button>
+        <button class="danger" onclick="deleteMission('${m.id}')">🗑 Supprimer</button>
+      </div>
+    </div>
+  `).join("") || '<p class="small">Aucune mission enregistrée.</p>';
+}
+
+async function saveMission() {
+  const title = document.getElementById("missionName").value.trim();
+  const points = Number(document.getElementById("missionPoints").value);
+  const type = document.getElementById("missionType").value;
+  const mode = document.getElementById("missionMode").value;
+  const repeat = document.getElementById("missionRepeat").value;
+  const duration = Number(document.getElementById("missionDuration").value);
+
+  if (!title || !Number.isInteger(points) || points <= 0) {
+    showMessage("Indique un nom et un nombre de points valide.");
+    return;
+  }
+
   if (type === "timer" && (!Number.isInteger(duration) || duration <= 0)) {
-    document.getElementById("missionMessage").textContent = "Indique une durée valide.";
-    return;
-  }
-  if (missionMode === "individual" && !assignedMembers.length) {
-    document.getElementById("missionMessage").textContent = "Choisis au moins un membre.";
-    return;
-  }
-  if (repeat === "weekly" && !weekdays.length) {
-    document.getElementById("missionMessage").textContent = "Choisis au moins un jour.";
-    return;
-  }
-  if (repeat === "once" && !date) {
-    document.getElementById("missionMessage").textContent = "Choisis une date.";
+    showMessage("Indique une durée valide.");
     return;
   }
 
-  const { error } = await supabaseClient.from("missions").update({
-    title,
-    points,
-    category: document.getElementById("editCategory").value,
-    cooldown_days: Number(document.getElementById("editCooldown").value),
-    mission_type: type,
-    duration_minutes: type === "timer" ? duration : null,
-    recurrence: repeat === "once" ? "date" : repeat,
-    weekdays: repeat === "weekly" ? weekdays : [],
-    scheduled_date: repeat === "once" ? date : null,
-    mission_mode: missionMode,
-    assigned_members: assignedMembers
-  }).eq("id", editingMissionId).eq("family_id", currentMember.family_id);
+  let assignedMembers = [];
 
-  if (error) {
-    document.getElementById("missionMessage").textContent = "Erreur : " + error.message;
-    return;
+  if (mode === "individual") {
+    assignedMembers = [...document.querySelectorAll(".missionMember:checked")]
+      .map(box => box.value);
+
+    if (!assignedMembers.length) {
+      showMessage("Choisis au moins un membre pour cette mission.");
+      return;
+    }
   }
 
-  document.getElementById("missionMessage").textContent = "Mission modifiée !";
-  closeMissionEditor();
-  await loadAdminMissions();
-}
+  let weekdays = [];
+  let scheduledDate = null;
 
-async function deleteAdminMission(id) {
-  if (!confirm("Supprimer cette mission pour toute la famille ?")) return;
+  if (repeat === "weekly") {
+    weekdays = [...document.querySelectorAll("#missionDays input:checked")]
+      .map(box => Number(box.value));
 
-  const { error } = await supabaseClient.from("missions").update({active:false})
-    .eq("id", id).eq("family_id", currentMember.family_id);
-
-  if (error) {
-    alert("Impossible de supprimer la mission : " + error.message);
-    return;
+    if (!weekdays.length) {
+      showMessage("Choisis au moins un jour de la semaine.");
+      return;
+    }
   }
 
-  await loadAdminMissions();
-  alert("Mission supprimée pour toute la famille.");
-}
+  if (repeat === "once") {
+    scheduledDate = document.getElementById("missionDate").value;
 
-function showMessage(message, isError = false) {
-  const box = document.getElementById("formMessage");
-  box.textContent = message;
-  box.style.color = isError ? "#a12626" : "#426b50";
-}
-
-function resetForm() {
-  editingPrivilegeId = null;
-  document.getElementById("formTitle").textContent = "✨ Créer un privilège";
-  document.getElementById("privilegeTitle").value = "";
-  document.getElementById("privilegeDescription").value = "";
-  document.getElementById("privilegePoints").value = 500;
-  document.getElementById("privilegeTarget").value = "";
-  document.getElementById("saveButton").textContent = "Créer le privilège";
-  document.getElementById("cancelEditButton").classList.add("hidden");
-  showMessage("");
-}
-
-async function savePrivilege() {
-  if (!currentMember || currentMember.role !== "admin") return;
-
-  const title = document.getElementById("privilegeTitle").value.trim();
-  const description = document.getElementById("privilegeDescription").value.trim();
-  const points = Number(document.getElementById("privilegePoints").value);
-  const targetUserId = document.getElementById("privilegeTarget").value || null;
-
-  if (!title || !Number.isInteger(points) || points <= 0) {
-    showMessage("Indique un nom et un nombre de points entier supérieur à zéro.", true);
-    return;
-  }
-
-  if (targetUserId && !familyMembers.some(m => m.user_id === targetUserId)) {
-    showMessage("Le bénéficiaire choisi ne fait pas partie de cette famille.", true);
-    return;
+    if (!scheduledDate) {
+      showMessage("Choisis une date.");
+      return;
+    }
   }
 
   const payload = {
-    family_id: currentMember.family_id,
     title,
-    description,
-    points_required: points,
-    target_user_id: targetUserId,
-    active: true
+    points,
+    category: document.getElementById("missionCategory").value,
+    cooldown_days: Number(document.getElementById("missionCooldown").value),
+    mission_type: type,
+    duration_minutes: type === "timer" ? duration : null,
+    recurrence: repeat === "once" ? "date" : repeat,
+    weekdays,
+    scheduled_date: scheduledDate,
+    assigned_to: null,
+    mission_mode: mode,
+    assigned_members: assignedMembers
   };
 
   let result;
-  if (editingPrivilegeId) {
-    result = await supabaseClient.from("privileges")
+
+  if (editingMissionId) {
+    result = await supabaseClient
+      .from("missions")
       .update(payload)
-      .eq("id", editingPrivilegeId)
+      .eq("id", editingMissionId)
       .eq("family_id", currentMember.family_id);
   } else {
-    payload.created_by = currentMember.user_id;
-    result = await supabaseClient.from("privileges").insert(payload);
+    const { data: userData } = await supabaseClient.auth.getUser();
+
+    result = await supabaseClient
+      .from("missions")
+      .insert({
+        ...payload,
+        family_id: currentMember.family_id,
+        active: true,
+        created_by: userData.user.id
+      });
   }
 
   if (result.error) {
-    showMessage("Erreur : " + result.error.message, true);
+    showMessage("Erreur : " + result.error.message);
     return;
   }
 
-  showMessage(editingPrivilegeId ? "Privilège modifié." : "Privilège créé.");
-  resetForm();
-  await loadPrivileges();
+  resetMissionForm();
+  await loadMissions();
+  showMessage("Mission enregistrée !");
 }
 
-async function loadPrivileges() {
-  const { data, error } = await supabaseClient.from("privileges")
-    .select("*")
-    .eq("family_id", currentMember.family_id)
-    .order("created_at", { ascending: false });
+function editMission(id) {
+  const m = missions.find(item => item.id === id);
+  if (!m) return;
 
-  const list = document.getElementById("privilegeList");
+  editingMissionId = id;
 
-  if (error) {
-    list.textContent = "Erreur de chargement : " + error.message;
-    return;
-  }
+  document.getElementById("missionFormTitle").textContent = "✏️ Modifier une mission";
+  document.getElementById("missionName").value = m.title;
+  document.getElementById("missionPoints").value = m.points;
+  document.getElementById("missionMode").value = m.mission_mode || "collective";
+  document.getElementById("missionCategory").value = m.category || "Autres";
+  document.getElementById("missionCooldown").value = m.cooldown_days || 0;
+  document.getElementById("missionType").value = m.mission_type;
+  document.getElementById("missionDuration").value = m.duration_minutes || 10;
+  document.getElementById("missionRepeat").value =
+    m.recurrence === "date" ? "once" : m.recurrence;
+  document.getElementById("missionDate").value = m.scheduled_date || "";
 
-  if (!data || !data.length) {
-    list.textContent = "Aucun privilège pour le moment. Tu peux créer le premier ci-dessus.";
-    return;
-  }
+  document.getElementById("assignAllMembers").checked = false;
 
-  list.innerHTML = data.map(p => {
-    const recipient = p.target_user_id
-      ? (familyMembers.find(m => m.user_id === p.target_user_id)?.display_name || "Membre ciblé")
-      : "Toute la famille";
+  document.querySelectorAll(".missionMember").forEach(box => {
+    box.checked = (m.assigned_members || []).includes(box.value);
+    box.disabled = false;
+  });
 
-    return `
-      <div class="privilege">
-        <div class="privilege-top">
-          <div>
-            <strong>${escapeHTML(p.title)}</strong>
-            <div class="muted">${escapeHTML(p.description || "")}</div>
-            <div class="muted" style="margin-top:7px">${p.points_required} points · ${escapeHTML(recipient)}</div>
-          </div>
-          <span class="status ${p.active ? "" : "off"}">${p.active ? "Actif" : "Inactif"}</span>
-        </div>
-        <div class="actions">
-          <button onclick="editPrivilege('${p.id}')">✏️ Modifier</button>
-          <button class="secondary" onclick="togglePrivilege('${p.id}', ${!p.active})">${p.active ? "Désactiver" : "Réactiver"}</button>
-          <button class="danger" onclick="deletePrivilege('${p.id}')">🗑 Supprimer</button>
-        </div>
-      </div>`;
-  }).join("");
+  document.querySelectorAll("#missionDays input").forEach(box => {
+    box.checked = (m.weekdays || []).includes(Number(box.value));
+  });
+
+  toggleMissionRecipients();
+  toggleDuration();
+  toggleDays();
+
+  document.getElementById("cancelMissionEdit").classList.remove("hidden");
+  window.scrollTo({top:0, behavior:"smooth"});
 }
 
-async function editPrivilege(id) {
-  const { data: p, error } = await supabaseClient.from("privileges")
-    .select("*")
-    .eq("id", id)
-    .eq("family_id", currentMember.family_id)
-    .single();
+async function deleteMission(id) {
+  if (!confirm("Supprimer cette mission pour toute la famille ?")) return;
 
-  if (error || !p) {
-    showMessage("Impossible de charger ce privilège.", true);
-    return;
-  }
-
-  editingPrivilegeId = p.id;
-  document.getElementById("formTitle").textContent = "✏️ Modifier le privilège";
-  document.getElementById("privilegeTitle").value = p.title;
-  document.getElementById("privilegeDescription").value = p.description || "";
-  document.getElementById("privilegePoints").value = p.points_required;
-  document.getElementById("privilegeTarget").value = p.target_user_id || "";
-  document.getElementById("saveButton").textContent = "Enregistrer les modifications";
-  document.getElementById("cancelEditButton").classList.remove("hidden");
-  showMessage("Modifie les informations puis enregistre.");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-async function togglePrivilege(id, active) {
-  const { error } = await supabaseClient.from("privileges")
-    .update({ active })
+  const { error } = await supabaseClient
+    .from("missions")
+    .update({active:false})
     .eq("id", id)
     .eq("family_id", currentMember.family_id);
 
   if (error) {
-    alert("Impossible de modifier le statut : " + error.message);
+    showMessage("Impossible de supprimer : " + error.message);
+    return;
+  }
+
+  await loadMissions();
+  showMessage("Mission supprimée.");
+}
+
+/* PRIVILEGES */
+
+function resetPrivilegeForm() {
+  editingPrivilegeId = null;
+
+  document.getElementById("privilegeFormTitle").textContent = "🎁 Créer un privilège";
+  document.getElementById("privilegeTitle").value = "";
+  document.getElementById("privilegeDescription").value = "";
+  document.getElementById("privilegePoints").value = 50;
+  document.getElementById("privilegeTarget").value = "";
+
+  document.getElementById("cancelPrivilegeEdit").classList.add("hidden");
+}
+
+async function loadPrivileges() {
+  const { data, error } = await supabaseClient
+    .from("privileges")
+    .select("*")
+    .eq("family_id", currentMember.family_id)
+    .order("created_at", {ascending:false});
+
+  if (error) {
+    showMessage("Erreur de chargement des privilèges : " + error.message);
+    return;
+  }
+
+  privileges = data || [];
+  renderPrivileges();
+}
+
+function renderPrivileges() {
+  const list = document.getElementById("privilegeList");
+
+  list.innerHTML = privileges.map(p => {
+    const target = familyMembers.find(m => m.user_id === p.target_user_id);
+    const targetName = target ? target.display_name : "Toute la famille";
+
+    return `
+      <div class="item">
+        <strong>${escapeHTML(p.title)}</strong>
+        <div class="small">
+          ${p.points_required} points nécessaires · ${escapeHTML(targetName)}
+        </div>
+        ${p.description ? `<p>${escapeHTML(p.description)}</p>` : ""}
+        <div class="small">
+          ${p.active ? "✓ Activé" : "Désactivé"}
+        </div>
+        <div class="actions">
+          <button onclick="editPrivilege('${p.id}')">✏️ Modifier</button>
+          <button onclick="togglePrivilege('${p.id}', ${!p.active})">
+            ${p.active ? "Désactiver" : "Activer"}
+          </button>
+          <button class="danger" onclick="deletePrivilege('${p.id}')">
+            🗑 Supprimer
+          </button>
+        </div>
+      </div>
+    `;
+  }).join("") || '<p class="small">Aucun privilège enregistré.</p>';
+}
+
+async function savePrivilege() {
+  const title = document.getElementById("privilegeTitle").value.trim();
+  const description = document.getElementById("privilegeDescription").value.trim();
+  const points = Number(document.getElementById("privilegePoints").value);
+  const target = document.getElementById("privilegeTarget").value || null;
+
+  if (!title || !Number.isInteger(points) || points <= 0) {
+    showMessage("Indique un nom et un nombre de points valide.");
+    return;
+  }
+
+  const payload = {
+    title,
+    description,
+    points_required: points,
+    target_user_id: target
+  };
+
+  let result;
+
+  if (editingPrivilegeId) {
+    result = await supabaseClient
+      .from("privileges")
+      .update(payload)
+      .eq("id", editingPrivilegeId)
+      .eq("family_id", currentMember.family_id);
+  } else {
+    const { data: userData } = await supabaseClient.auth.getUser();
+
+    result = await supabaseClient
+      .from("privileges")
+      .insert({
+        ...payload,
+        family_id: currentMember.family_id,
+        created_by: userData.user.id,
+        active: true
+      });
+  }
+
+  if (result.error) {
+    showMessage("Erreur : " + result.error.message);
+    return;
+  }
+
+  resetPrivilegeForm();
+  await loadPrivileges();
+  showMessage("Privilège enregistré !");
+}
+
+function editPrivilege(id) {
+  const p = privileges.find(item => item.id === id);
+  if (!p) return;
+
+  editingPrivilegeId = id;
+
+  document.getElementById("privilegeFormTitle").textContent = "✏️ Modifier un privilège";
+  document.getElementById("privilegeTitle").value = p.title;
+  document.getElementById("privilegeDescription").value = p.description || "";
+  document.getElementById("privilegePoints").value = p.points_required;
+  document.getElementById("privilegeTarget").value = p.target_user_id || "";
+
+  document.getElementById("cancelPrivilegeEdit").classList.remove("hidden");
+  showTab("privileges");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+async function togglePrivilege(id, active) {
+  const { error } = await supabaseClient
+    .from("privileges")
+    .update({active})
+    .eq("id", id)
+    .eq("family_id", currentMember.family_id);
+
+  if (error) {
+    showMessage("Erreur : " + error.message);
     return;
   }
 
@@ -575,23 +796,50 @@ async function togglePrivilege(id, active) {
 }
 
 async function deletePrivilege(id) {
-  if (!confirm("Supprimer définitivement ce privilège ? Les déblocages associés seront également supprimés.")) return;
+  if (!confirm("Supprimer définitivement ce privilège ?")) return;
 
-  const { error } = await supabaseClient.from("privileges")
+  const { error } = await supabaseClient
+    .from("privileges")
     .delete()
     .eq("id", id)
     .eq("family_id", currentMember.family_id);
 
   if (error) {
-    alert("Impossible de supprimer le privilège : " + error.message);
+    showMessage("Erreur : " + error.message);
     return;
   }
 
-  if (editingPrivilegeId === id) resetForm();
   await loadPrivileges();
+  showMessage("Privilège supprimé.");
 }
 
-window.addEventListener("load", initAdministration);
+/* MENU */
+
+function syncSharedMenu(activePage) {
+  const member = currentMember;
+  if (!member) return;
+
+  const name = document.getElementById("connectedName");
+  if (name) name.textContent = member.display_name;
+
+  document.querySelectorAll(".admin-only").forEach(button => {
+    button.classList.toggle("visible", member.role === "admin");
+  });
+
+  document.getElementById("navAdmin")?.classList.toggle("active", true);
+}
+
+fetch("menu.html")
+  .then(response => response.text())
+  .then(html => {
+    document.getElementById("sharedMenu").innerHTML = html;
+    if (typeof afficherDateMenu === "function") afficherDateMenu();
+    syncSharedMenu("adminMissions");
+  })
+  .catch(error => console.error("Erreur menu :", error));
+
+window.addEventListener("load", initialise);
 </script>
+
 </body>
 </html>
