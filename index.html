@@ -1555,6 +1555,10 @@ console.log("MEMBRE CONNECTÉ :", member);
   document.getElementById("navToday")?.classList.toggle("active", activePage === "today" || activePage === "home");
 document.getElementById("navMissions")?.classList.toggle("active", activePage === "missions");
 document.getElementById("navHistory")?.classList.toggle("active", activePage === "history");
+  document.getElementById("navParcours")?.classList.toggle(
+  "active",
+  activePage === "parcours"
+);
 document.getElementById("navAdmin")?.classList.toggle("active", activePage === "adminMissions");
 }
 
