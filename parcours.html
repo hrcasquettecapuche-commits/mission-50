@@ -111,6 +111,40 @@ h1 {
       color: var(--muted);
       margin: 0;
     }
+    .streak-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.streak-heading .emoji {
+  font-size: 30px;
+}
+
+.streak-heading h2 {
+  margin: 0;
+}
+
+.streak-number {
+  font-size: 25px;
+  font-weight: 800;
+  color: var(--green);
+  margin-top: 18px;
+}
+
+.streak-message {
+  color: var(--green);
+  font-weight: bold;
+  font-size: 13px;
+  margin: 5px 0 16px;
+}
+
+.streak-record {
+  border-top: 1px solid #e7e9e1;
+  padding-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
 
     @media (max-width: 480px) {
       .grid {
@@ -137,16 +171,20 @@ h1 {
     <div class="grid">
 
     <a class="tile" href="regularite.html">
-  <div class="emoji">🔥</div>
-  <h2>Régularité</h2>
 
-  <p>
-    <strong id="currentStreak">Chargement...</strong>
-  </p>
+  <div class="streak-heading">
+    <span class="emoji">🔥</span>
+    <h2>Régularité</h2>
+  </div>
 
-  <p id="streakMessage" style="margin-top:6px;color:#426b50;font-weight:bold;"></p>
+  <div class="streak-number" id="currentStreak">
+    Chargement...
+  </div>
 
-  <p id="bestStreak" style="margin-top:8px;"></p>
+  <p class="streak-message" id="streakMessage"></p>
+
+  <div class="streak-record" id="bestStreak"></div>
+
 </a>
 
       <a class="tile" href="points.html">
@@ -264,7 +302,8 @@ h1 {
       : "";
 
   document.getElementById("bestStreak").textContent =
-    "🏆 Score à battre : " + best + " jour" + (best > 1 ? "s" : "");
+    "🏆 Record à battre : " + best + " jour" + (best > 1 ? "s" : "");
+      
 }
 
     async function loadSharedMenu() {
