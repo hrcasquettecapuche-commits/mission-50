@@ -1,0 +1,677 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#315b42">
+  <link rel="icon" type="image/png" href="mission50.png">
+  <link rel="apple-touch-icon" href="mission50.png">
+  <title>Administration – MISSION 50</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = "https://zbnaslwgfsbcwubbwbcj.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_zOT3Ksgaq6y15mkqrjVOOg_Hlr14C1Z";
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+  </script>
+
+  <link rel="stylesheet" href="commun.css">
+  <link rel="stylesheet" href="menu.css">
+  <script src="menu.js" defer></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f4f3e9;
+      color: #243329;
+      font-family: Arial, sans-serif;
+    }
+
+    main {
+      max-width: 760px;
+      margin: auto;
+      padding: 18px 20px 40px;
+    }
+
+    h1 { font-size: 28px; margin: 8px 0 18px; }
+    h2 { font-size: 21px; margin-top: 0; }
+
+    .card {
+      background: #fffef8;
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 3px 15px #263b2410;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      margin: 12px 0 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccd4c8;
+      border-radius: 10px;
+      font-size: 16px;
+      background: white;
+      color: #243329;
+    }
+
+    textarea {
+      min-height: 78px;
+      resize: vertical;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      background: #a5c4a4;
+      color: #203a29;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
+
+    .primary {
+      width: 100%;
+      margin-top: 16px;
+      padding: 15px;
+      font-size: 16px;
+    }
+
+    .muted {
+      color: #68776a;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .privilege {
+      border: 1px solid #e1e5d9;
+      border-radius: 14px;
+      padding: 15px;
+      margin-top: 12px;
+    }
+
+    .privilege-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 13px;
+    }
+
+    .danger {
+      background: #f2d4d0;
+      color: #8b2929;
+    }
+
+    .secondary {
+      background: #e8ece6;
+      color: #35483a;
+    }
+
+    .status {
+      font-size: 12px;
+      font-weight: bold;
+      border-radius: 20px;
+      padding: 5px 9px;
+      background: #e3f0e5;
+      color: #426b50;
+      white-space: nowrap;
+    }
+
+    .status.off {
+      background: #eee;
+      color: #666;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="sharedMenu"></div>
+
+  <main>
+
+    <div id="loading" class="card">
+      Vérification de la connexion…
+    </div>
+
+    <div id="denied" class="card hidden">
+      <h2>Accès réservé</h2>
+      <p>Cette page est réservée à l'administratrice de MISSION 50.</p>
+      <button onclick="window.location.href='index.html'">
+        Retour à MISSION 50
+      </button>
+    </div>
+
+    <div id="adminContent" class="hidden">
+
+      <h1>⚙️ Administration</h1>
+
+      <div class="card">
+
+        <h2 id="formTitle">✨ Créer un privilège</h2>
+
+        <p class="muted">
+          Un privilège est débloqué individuellement dès qu'un membre
+          atteint le nombre de points demandé. Une fois débloqué,
+          il reste acquis.
+        </p>
+
+        <label for="privilegeTitle">Nom du privilège</label>
+        <input
+          id="privilegeTitle"
+          maxlength="100"
+          placeholder="Ex. Choisir le repas du soir"
+        >
+
+        <label for="privilegeDescription">Description</label>
+        <textarea
+          id="privilegeDescription"
+          maxlength="500"
+          placeholder="Décris ce que le privilège permet."
+        ></textarea>
+
+        <label for="privilegePoints">Points nécessaires</label>
+        <input
+          id="privilegePoints"
+          type="number"
+          min="1"
+          step="1"
+          value="500"
+        >
+
+        <label for="privilegeTarget">Bénéficiaire</label>
+        <select id="privilegeTarget">
+          <option value="">
+            Toute la famille (déblocage individuel)
+          </option>
+        </select>
+
+        <p class="muted">
+          « Toute la famille » signifie que chaque membre débloque
+          ce privilège lorsqu'il atteint lui-même le seuil.
+        </p>
+
+        <button
+          id="saveButton"
+          class="primary"
+          onclick="savePrivilege()"
+        >
+          Créer le privilège
+        </button>
+
+        <button
+          id="cancelEditButton"
+          class="secondary primary hidden"
+          onclick="resetForm()"
+        >
+          Annuler la modification
+        </button>
+
+        <p id="formMessage" class="muted" aria-live="polite"></p>
+
+      </div>
+
+      <div class="card">
+
+        <h2>🎁 Privilèges de la famille</h2>
+
+        <div id="privilegeList" class="muted">
+          Chargement…
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+<script>
+
+let currentMember = null;
+let familyMembers = [];
+let editingPrivilegeId = null;
+
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
+}
+
+
+async function initAdministration() {
+
+  const {
+    data: { session },
+    error: sessionError
+  } = await supabaseClient.auth.getSession();
+
+  if (sessionError || !session) {
+    window.location.href = "index.html";
+    return;
+  }
+
+  const { data: member, error } = await supabaseClient
+    .from("family_members")
+    .select("user_id, display_name, role, family_id")
+    .eq("user_id", session.user.id)
+    .single();
+
+  if (error || !member || member.role !== "admin") {
+
+    document.getElementById("loading").classList.add("hidden");
+    document.getElementById("denied").classList.remove("hidden");
+
+    return;
+  }
+
+  currentMember = member;
+  window.currentMember = member;
+
+  const menuResponse = await fetch("menu.html");
+
+  if (menuResponse.ok) {
+
+    document.getElementById("sharedMenu").innerHTML =
+      await menuResponse.text();
+
+    if (typeof afficherDateMenu === "function") {
+      afficherDateMenu();
+    }
+
+    if (typeof syncSharedMenu === "function") {
+      syncSharedMenu("adminMissions");
+    }
+
+    document.getElementById("navAdmin")?.classList.add("active");
+  }
+
+  const { data: members, error: membersError } =
+    await supabaseClient
+      .from("family_members")
+      .select("user_id, display_name")
+      .eq("family_id", member.family_id)
+      .order("display_name");
+
+  if (membersError) {
+    showMessage(
+      "Impossible de charger les membres : " + membersError.message,
+      true
+    );
+    return;
+  }
+
+  familyMembers = members || [];
+
+  const target = document.getElementById("privilegeTarget");
+
+  familyMembers.forEach(person => {
+
+    const option = document.createElement("option");
+
+    option.value = person.user_id;
+    option.textContent = person.display_name;
+
+    target.appendChild(option);
+
+  });
+
+  document.getElementById("loading").classList.add("hidden");
+  document.getElementById("adminContent").classList.remove("hidden");
+
+  await loadPrivileges();
+
+}
+
+
+function showMessage(message, isError = false) {
+
+  const box = document.getElementById("formMessage");
+
+  box.textContent = message;
+
+  box.style.color = isError ? "#a12626" : "#426b50";
+
+}
+
+
+function resetForm() {
+
+  editingPrivilegeId = null;
+
+  document.getElementById("formTitle").textContent =
+    "✨ Créer un privilège";
+
+  document.getElementById("privilegeTitle").value = "";
+  document.getElementById("privilegeDescription").value = "";
+  document.getElementById("privilegePoints").value = 500;
+  document.getElementById("privilegeTarget").value = "";
+
+  document.getElementById("saveButton").textContent =
+    "Créer le privilège";
+
+  document.getElementById("cancelEditButton")
+    .classList.add("hidden");
+
+  showMessage("");
+
+}
+
+
+async function savePrivilege() {
+
+  if (!currentMember || currentMember.role !== "admin") return;
+
+  const title =
+    document.getElementById("privilegeTitle").value.trim();
+
+  const description =
+    document.getElementById("privilegeDescription").value.trim();
+
+  const points =
+    Number(document.getElementById("privilegePoints").value);
+
+  const targetUserId =
+    document.getElementById("privilegeTarget").value || null;
+
+  if (!title || !Number.isInteger(points) || points <= 0) {
+
+    showMessage(
+      "Indique un nom et un nombre de points entier supérieur à zéro.",
+      true
+    );
+
+    return;
+  }
+
+  if (
+    targetUserId &&
+    !familyMembers.some(m => m.user_id === targetUserId)
+  ) {
+
+    showMessage(
+      "Le bénéficiaire choisi ne fait pas partie de cette famille.",
+      true
+    );
+
+    return;
+  }
+
+  const payload = {
+    family_id: currentMember.family_id,
+    title,
+    description,
+    points_required: points,
+    target_user_id: targetUserId,
+    active: true
+  };
+
+  let result;
+
+  if (editingPrivilegeId) {
+
+    result = await supabaseClient
+      .from("privileges")
+      .update(payload)
+      .eq("id", editingPrivilegeId)
+      .eq("family_id", currentMember.family_id);
+
+  } else {
+
+    payload.created_by = currentMember.user_id;
+
+    result = await supabaseClient
+      .from("privileges")
+      .insert(payload);
+
+  }
+
+  if (result.error) {
+
+    showMessage("Erreur : " + result.error.message, true);
+
+    return;
+  }
+
+  showMessage(
+    editingPrivilegeId
+      ? "Privilège modifié."
+      : "Privilège créé."
+  );
+
+  resetForm();
+
+  await loadPrivileges();
+
+}
+
+
+async function loadPrivileges() {
+
+  const { data, error } = await supabaseClient
+    .from("privileges")
+    .select("*")
+    .eq("family_id", currentMember.family_id)
+    .order("created_at", { ascending: false });
+
+  const list = document.getElementById("privilegeList");
+
+  if (error) {
+
+    list.textContent =
+      "Erreur de chargement : " + error.message;
+
+    return;
+  }
+
+  if (!data || !data.length) {
+
+    list.textContent =
+      "Aucun privilège pour le moment. Tu peux créer le premier ci-dessus.";
+
+    return;
+  }
+
+  list.innerHTML = data.map(p => {
+
+    const recipient = p.target_user_id
+      ? (
+          familyMembers.find(
+            m => m.user_id === p.target_user_id
+          )?.display_name || "Membre ciblé"
+        )
+      : "Toute la famille";
+
+    return `
+      <div class="privilege">
+
+        <div class="privilege-top">
+
+          <div>
+
+            <strong>${escapeHTML(p.title)}</strong>
+
+            <div class="muted">
+              ${escapeHTML(p.description || "")}
+            </div>
+
+            <div class="muted" style="margin-top:7px">
+              ${p.points_required} points · ${escapeHTML(recipient)}
+            </div>
+
+          </div>
+
+          <span class="status ${p.active ? "" : "off"}">
+            ${p.active ? "Actif" : "Inactif"}
+          </span>
+
+        </div>
+
+        <div class="actions">
+
+          <button onclick="editPrivilege('${p.id}')">
+            ✏️ Modifier
+          </button>
+
+          <button
+            class="secondary"
+            onclick="togglePrivilege('${p.id}', ${!p.active})"
+          >
+            ${p.active ? "Désactiver" : "Réactiver"}
+          </button>
+
+          <button
+            class="danger"
+            onclick="deletePrivilege('${p.id}')"
+          >
+            🗑 Supprimer
+          </button>
+
+        </div>
+
+      </div>
+    `;
+
+  }).join("");
+
+}
+
+
+async function editPrivilege(id) {
+
+  const { data: p, error } = await supabaseClient
+    .from("privileges")
+    .select("*")
+    .eq("id", id)
+    .eq("family_id", currentMember.family_id)
+    .single();
+
+  if (error || !p) {
+
+    showMessage("Impossible de charger ce privilège.", true);
+
+    return;
+  }
+
+  editingPrivilegeId = p.id;
+
+  document.getElementById("formTitle").textContent =
+    "✏️ Modifier le privilège";
+
+  document.getElementById("privilegeTitle").value = p.title;
+
+  document.getElementById("privilegeDescription").value =
+    p.description || "";
+
+  document.getElementById("privilegePoints").value =
+    p.points_required;
+
+  document.getElementById("privilegeTarget").value =
+    p.target_user_id || "";
+
+  document.getElementById("saveButton").textContent =
+    "Enregistrer les modifications";
+
+  document.getElementById("cancelEditButton")
+    .classList.remove("hidden");
+
+  showMessage("Modifie les informations puis enregistre.");
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+
+}
+
+
+async function togglePrivilege(id, active) {
+
+  const { error } = await supabaseClient
+    .from("privileges")
+    .update({ active })
+    .eq("id", id)
+    .eq("family_id", currentMember.family_id);
+
+  if (error) {
+
+    alert(
+      "Impossible de modifier le statut : " + error.message
+    );
+
+    return;
+  }
+
+  await loadPrivileges();
+
+}
+
+
+async function deletePrivilege(id) {
+
+  if (
+    !confirm(
+      "Supprimer définitivement ce privilège ? Les déblocages associés seront également supprimés."
+    )
+  ) return;
+
+  const { error } = await supabaseClient
+    .from("privileges")
+    .delete()
+    .eq("id", id)
+    .eq("family_id", currentMember.family_id);
+
+  if (error) {
+
+    alert(
+      "Impossible de supprimer le privilège : " + error.message
+    );
+
+    return;
+  }
+
+  if (editingPrivilegeId === id) {
+    resetForm();
+  }
+
+  await loadPrivileges();
+
+}
+
+
+window.addEventListener("load", initAdministration);
+
+</script>
+
+</body>
+</html>
