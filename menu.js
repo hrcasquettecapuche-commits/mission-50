@@ -71,7 +71,7 @@ async function logoutMission50() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("load", () => {
   afficherDateMenu();
 
   if (typeof supabaseClient !== "undefined") {
