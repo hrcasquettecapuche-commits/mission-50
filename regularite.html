@@ -1,84 +1,414 @@
+
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#315b42"><title>Régularité – MISSION 50</title>
-<style>
-:root{--bg:#f4f3e9;--ink:#243329;--green:#426b50;--soft:#e3f0e5;--card:#fffef8;--muted:#6b756c}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
-header{padding:24px 20px 8px;max-width:760px;margin:auto}
-main{max-width:760px;margin:auto;padding:12px 20px 40px}
-h1{font-size:27px;margin:6px 0}h2{font-size:20px;margin:0 0 12px}
-p{line-height:1.5}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:bold;color:var(--green)}
-.card{background:var(--card);border-radius:20px;padding:20px;margin:0 0 16px;box-shadow:0 4px 18px #263b2410}
-.back{display:inline-block;text-decoration:none;color:var(--green);font-weight:bold;margin-bottom:12px}
-.muted{color:var(--muted);font-size:13px}.big{font-size:38px;font-weight:800;color:var(--green);margin:8px 0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tile{display:block;color:inherit;text-decoration:none;background:var(--card);border-radius:18px;padding:18px;box-shadow:0 4px 18px #263b2410;min-height:150px}
-.tile .emoji{font-size:30px}.tile h2{margin:10px 0 6px}.tile p{font-size:13px;color:var(--muted);margin:0}
-.bar{height:10px;background:#e4e9e2;border-radius:20px;overflow:hidden;margin:12px 0}.bar span{display:block;height:100%;background:#80a887;border-radius:20px}
-.milestone{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #e7e9e1}
-.milestone:last-child{border:0}.dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:bold;color:var(--green);flex:none}
-.milestone strong{display:block}.status{margin-left:auto;font-size:12px;color:var(--green);font-weight:bold;white-space:nowrap}
-.notice{background:#edf5ef;border:1px solid #d5e5d9;border-radius:14px;padding:14px;font-size:13px;line-height:1.5}
-button{border:0;border-radius:12px;padding:12px 16px;background:#a5c4a4;color:#203a29;font-weight:bold;font-size:15px}
-@media(max-width:480px){.grid{grid-template-columns:1fr}.tile{min-height:unset}}
-</style></head><body>
-<header><a class="back" href="parcours.html">← Tous les parcours</a>
-<div class="eyebrow">MISSION 50 · PARCOURS</div><h1>Régularité</h1><p class="muted">Atteins ton objectif quotidien et construis ta série.</p></header>
-<main><div id="loading"><div class="card"><span class="muted">Chargement de tes données…</span></div></div>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#315b42">
 
-<div class="card">
- <div class="eyebrow">TA SÉRIE ACTUELLE</div><div class="big" id="currentStreak">—</div>
- <p class="muted">jours consécutifs avec au moins 50 points</p>
- <div class="bar"><span id="streakBar" style="width:0%"></span></div>
- <p id="nextStreak" class="muted"></p>
-</div>
-<div class="card"><h2>Les étapes à débloquer</h2><div id="streakMilestones"></div></div>
-<div class="notice">Une journée sans atteindre 50 points interrompt la série en cours. Les étapes déjà obtenues restent acquises. Le record personnel est conservé dans les données calculées à partir de ton historique.</div>
-</main>
+  <link rel="stylesheet" href="commun.css">
+  <link rel="stylesheet" href="menu.css">
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SUPABASE_URL = "https://zbnaslwgfsbcwubbwbcj.supabase.co";
-const SUPABASE_KEY = "sb_publishable_zOT3Ksgaq6y15mkqrjVOOg_Hlr14C1Z";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let currentMember = null;
-const todayKey = () => new Date().toLocaleDateString('sv-SE');
-function showError(message){
-  document.getElementById("loading").innerHTML =
-    '<div class="notice">' + message + '</div><p><a class="back" href="index.html">← Retour à MISSION 50</a></p>';
-}
+  <title>Régularité – MISSION 50</title>
 
-async function loadPageData(){
- const {data:rows,error}=await supabaseClient.from("mission_completions")
-  .select("points_awarded,completed_on").eq("family_id",currentMember.family_id).eq("user_id",currentMember.user_id);
- if(error){showError("Erreur de chargement des points : "+error.message);return;}
- const totals={}; (rows||[]).forEach(r=>totals[r.completed_on]=(totals[r.completed_on]||0)+Number(r.points_awarded||0));
- let streak=0, best=0, run=0, cursor=new Date(); cursor.setHours(0,0,0,0);
- const key=d=>d.toLocaleDateString("sv-SE");
- // Le jour en cours ne compte que s'il a déjà atteint 50 points.
- while(totals[key(cursor)]>=50){streak++;cursor.setDate(cursor.getDate()-1);}
- const dates=Object.keys(totals).sort();
- for(const d of dates){if(totals[d]>=50){run++;best=Math.max(best,run);}else run=0;}
- // Recalcul du meilleur en parcourant chaque jour calendaire entre la première et la dernière validation.
- if(dates.length){run=0;best=0;let d=new Date(dates[0]+"T12:00:00"),end=new Date(dates[dates.length-1]+"T12:00:00");while(d<=end){run=totals[key(d)]>=50?run+1:0;best=Math.max(best,run);d.setDate(d.getDate()+1);}}
- document.getElementById("currentStreak").textContent=streak+" jour"+(streak>1?"s":"");
- const targets=[7,14,30];const next=targets.find(x=>x>streak)||30;
- document.getElementById("streakBar").style.width=Math.min(streak/30*100,100)+"%";
- document.getElementById("nextStreak").textContent=streak>=30?"Cycle de 30 jours atteint !":(next-streak)+" jour(s) avant la prochaine étape.";
- document.getElementById("streakMilestones").innerHTML=targets.map((n,i)=>`<div class="milestone"><div class="dot">${n}</div><div><strong>${n} jours</strong><span class="muted">${["Première série","La régularité s'installe","Défi des 30 jours"][i]}</span></div><span class="status">${best>=n?"✓ Record atteint":streak>=n?"✓ Atteint":"À débloquer"}</span></div>`).join("")+
- `<p class="muted">Meilleur enchaînement calculé : ${best} jour(s).</p>`;
-}
-\nasync function initPage(){
-  const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
-  if(sessionError || !session){location.href="index.html";return;}
-  const {data:member,error}=await supabaseClient.from("family_members")
-    .select("user_id,display_name,role,family_id").eq("user_id",session.user.id).single();
-  if(error || !member){showError("Impossible de retrouver ton profil familial. Reconnecte-toi depuis MISSION 50.");return;}
-  currentMember=member;
-  const n=document.getElementById("memberName"); if(n)n.textContent=member.display_name;
-  await loadPageData();
-}
-window.addEventListener("load",initPage);
-</script>
+  <style>
+    :root {
+      --bg: #f4f3e9;
+      --ink: #243329;
+      --green: #426b50;
+      --soft: #e3f0e5;
+      --card: #fffef8;
+      --muted: #6b756c;
+    }
 
-</body></html>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Arial, sans-serif;
+    }
+
+    .page-heading {
+      padding: 20px 20px 8px;
+      max-width: 760px;
+      margin: auto;
+    }
+
+    main {
+      max-width: 760px;
+      margin: auto;
+      padding: 12px 20px 40px;
+    }
+
+    h1 {
+      font-size: 27px;
+      margin: 6px 0;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin: 0 0 12px;
+    }
+
+    p {
+      line-height: 1.5;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 2px;
+      font-weight: bold;
+      color: var(--green);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 20px;
+      margin: 0 0 16px;
+      box-shadow: 0 4px 18px #263b2410;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .big {
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--green);
+      margin: 8px 0;
+    }
+
+    .bar {
+      height: 10px;
+      background: #e4e9e2;
+      border-radius: 20px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      background: #80a887;
+      border-radius: 20px;
+    }
+
+    .milestone {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid #e7e9e1;
+    }
+
+    .milestone:last-child {
+      border: 0;
+    }
+
+    .dot {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--soft);
+      font-weight: bold;
+      color: var(--green);
+      flex: none;
+    }
+
+    .milestone strong {
+      display: block;
+    }
+
+    .status {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--green);
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .notice {
+      background: #edf5ef;
+      border: 1px solid #d5e5d9;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media(max-width:480px) {
+      .milestone {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- MENU COMMUN -->
+  <div id="sharedMenu"></div>
+
+  <header class="page-heading">
+    <div class="eyebrow">MISSION 50 · PARCOURS</div>
+    <h1>Régularité</h1>
+    <p class="muted">
+      Atteins ton objectif quotidien et construis ta série.
+    </p>
+  </header>
+
+  <main>
+
+    <div id="loading">
+      <div class="card">
+        <span class="muted">Chargement de tes données…</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">TA SÉRIE ACTUELLE</div>
+
+      <div class="big" id="currentStreak">—</div>
+
+      <p class="muted">
+        jours consécutifs avec au moins 50 points
+      </p>
+
+      <div class="bar">
+        <span id="streakBar" style="width:0%"></span>
+      </div>
+
+      <p id="nextStreak" class="muted"></p>
+    </div>
+
+    <div class="card">
+      <h2>Les étapes à débloquer</h2>
+      <div id="streakMilestones"></div>
+    </div>
+
+    <div class="notice">
+      Une journée sans atteindre 50 points interrompt la série en cours.
+      Les étapes déjà obtenues restent acquises.
+      Le record personnel est conservé dans les données calculées
+      à partir de ton historique.
+    </div>
+
+  </main>
+
+  <script src="menu.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    const SUPABASE_URL =
+      "https://zbnaslwgfsbcwubbwbcj.supabase.co";
+
+    const SUPABASE_KEY =
+      "sb_publishable_zOT3Ksgaq6y15mkqrjVOOg_Hlr14C1Z";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    let currentMember = null;
+
+    const todayKey = () =>
+      new Date().toLocaleDateString("sv-SE");
+
+    function showError(message) {
+      document.getElementById("loading").innerHTML =
+        '<div class="notice">' + message + '</div>' +
+        '<p><a href="index.html">← Retour à MISSION 50</a></p>';
+    }
+
+    async function loadPageData() {
+
+      const { data: rows, error } = await supabaseClient
+        .from("mission_completions")
+        .select("points_awarded,completed_on")
+        .eq("family_id", currentMember.family_id)
+        .eq("user_id", currentMember.user_id);
+
+      if (error) {
+        showError("Erreur de chargement des points : " + error.message);
+        return;
+      }
+
+      const totals = {};
+
+      (rows || []).forEach(r => {
+        totals[r.completed_on] =
+          (totals[r.completed_on] || 0) +
+          Number(r.points_awarded || 0);
+      });
+
+      let streak = 0;
+      let best = 0;
+      let run = 0;
+
+      let cursor = new Date();
+      cursor.setHours(0, 0, 0, 0);
+
+      const key = d => d.toLocaleDateString("sv-SE");
+
+      // Calcul de la série actuelle
+      while (totals[key(cursor)] >= 50) {
+        streak++;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+
+      // Calcul du meilleur enchaînement
+      const dates = Object.keys(totals).sort();
+
+      for (const d of dates) {
+        if (totals[d] >= 50) {
+          run++;
+          best = Math.max(best, run);
+        } else {
+          run = 0;
+        }
+      }
+
+      // Recalcul en tenant compte des jours sans validation
+      if (dates.length) {
+        run = 0;
+        best = 0;
+
+        let d = new Date(dates[0] + "T12:00:00");
+        const end = new Date(
+          dates[dates.length - 1] + "T12:00:00"
+        );
+
+        while (d <= end) {
+          run = totals[key(d)] >= 50 ? run + 1 : 0;
+          best = Math.max(best, run);
+          d.setDate(d.getDate() + 1);
+        }
+      }
+
+      document.getElementById("currentStreak").textContent =
+        streak + " jour" + (streak > 1 ? "s" : "");
+
+      const targets = [7, 14, 30];
+      const next = targets.find(x => x > streak) || 30;
+
+      document.getElementById("streakBar").style.width =
+        Math.min(streak / 30 * 100, 100) + "%";
+
+      document.getElementById("nextStreak").textContent =
+        streak >= 30
+          ? "Cycle de 30 jours atteint !"
+          : (next - streak) + " jour(s) avant la prochaine étape.";
+
+      document.getElementById("streakMilestones").innerHTML =
+        targets.map((n, i) => `
+          <div class="milestone">
+            <div class="dot">${n}</div>
+            <div>
+              <strong>${n} jours</strong>
+              <span class="muted">
+                ${[
+                  "Première série",
+                  "La régularité s'installe",
+                  "Défi des 30 jours"
+                ][i]}
+              </span>
+            </div>
+            <span class="status">
+              ${best >= n ? "✓ Record atteint" :
+                streak >= n ? "✓ Atteint" : "À débloquer"}
+            </span>
+          </div>
+        `).join("") +
+        `<p class="muted">
+          Meilleur enchaînement calculé : ${best} jour(s).
+        </p>`;
+    }
+
+    async function loadSharedMenu() {
+
+      const host = document.getElementById("sharedMenu");
+
+      const response = await fetch("menu.html");
+
+      if (!response.ok) {
+        throw new Error("Impossible de charger le menu partagé.");
+      }
+
+      host.innerHTML = await response.text();
+
+      if (typeof afficherDateMenu === "function") {
+        afficherDateMenu();
+      }
+
+      const name = document.getElementById("connectedName");
+
+      if (name) {
+        name.textContent = currentMember.display_name;
+      }
+
+      document.querySelectorAll(".admin-only").forEach(button => {
+        button.classList.toggle(
+          "visible",
+          currentMember.role === "admin"
+        );
+      });
+
+      [
+        "navToday",
+        "navMissions",
+        "navHistory",
+        "navAdmin"
+      ].forEach(id => {
+        document.getElementById(id)?.classList.remove("active");
+      });
+
+      document.getElementById("navParcours")?.classList.add("active");
+    }
+
+    async function initPage() {
+
+      const {
+        data: { session },
+        error: sessionError
+      } = await supabaseClient.auth.getSession();
+
+      if (sessionError || !session) {
+        location.href = "index.html";
+        return;
+      }
+
+      const { data: member, error } = await supabaseClient
+        .from("family_members")
+        .select("user_id,display_name,role,family_id")
+        .eq("user_id", session.user.id)
+        .single();
+
+      if (error || !member) {
+        showError(
+          "Impossible de retrouver ton profil familial. Reconnecte-toi depuis MISSION 50."
+        );
+        return;
+      }
+
+      currentMember = member;
+      window.currentMember = member;
+
+      await loadSharedMenu();
+      await loadPageData();
+    }
+
+    window.addEventListener("load", initPage);
+  </script>
+
+</body>
+</html>
