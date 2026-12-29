@@ -195,7 +195,8 @@ async function initAdministration() {
   const menuResponse = await fetch("menu.html");
   if (menuResponse.ok) {
     document.getElementById("sharedMenu").innerHTML = await menuResponse.text();
-    if (typeof afficherDateMenu === "function") afficherDateMenu();
+   if (typeof afficherDateMenu === "function") afficherDateMenu();
+if (typeof window.syncSharedMenu === "function") await window.syncSharedMenu();
     document.querySelectorAll(".admin-only").forEach(button => button.classList.add("visible"));
     document.getElementById("navAdmin")?.classList.add("active");
   }
