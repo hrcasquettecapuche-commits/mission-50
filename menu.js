@@ -78,3 +78,5 @@ document.addEventListener("DOMContentLoaded", () => {
     syncSharedMenu();
   }
 });
+window.syncSharedMenu = syncSharedMenu;
+window.logoutMission50 = logoutMission50;
