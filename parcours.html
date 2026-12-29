@@ -1,66 +1,279 @@
+
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#315b42"><title>Mes parcours – MISSION 50</title>
-<style>
-:root{--bg:#f4f3e9;--ink:#243329;--green:#426b50;--soft:#e3f0e5;--card:#fffef8;--muted:#6b756c}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,sans-serif}
-header{padding:24px 20px 8px;max-width:760px;margin:auto}
-main{max-width:760px;margin:auto;padding:12px 20px 40px}
-h1{font-size:27px;margin:6px 0}h2{font-size:20px;margin:0 0 12px}
-p{line-height:1.5}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:bold;color:var(--green)}
-.card{background:var(--card);border-radius:20px;padding:20px;margin:0 0 16px;box-shadow:0 4px 18px #263b2410}
-.back{display:inline-block;text-decoration:none;color:var(--green);font-weight:bold;margin-bottom:12px}
-.muted{color:var(--muted);font-size:13px}.big{font-size:38px;font-weight:800;color:var(--green);margin:8px 0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tile{display:block;color:inherit;text-decoration:none;background:var(--card);border-radius:18px;padding:18px;box-shadow:0 4px 18px #263b2410;min-height:150px}
-.tile .emoji{font-size:30px}.tile h2{margin:10px 0 6px}.tile p{font-size:13px;color:var(--muted);margin:0}
-.bar{height:10px;background:#e4e9e2;border-radius:20px;overflow:hidden;margin:12px 0}.bar span{display:block;height:100%;background:#80a887;border-radius:20px}
-.milestone{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #e7e9e1}
-.milestone:last-child{border:0}.dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:bold;color:var(--green);flex:none}
-.milestone strong{display:block}.status{margin-left:auto;font-size:12px;color:var(--green);font-weight:bold;white-space:nowrap}
-.notice{background:#edf5ef;border:1px solid #d5e5d9;border-radius:14px;padding:14px;font-size:13px;line-height:1.5}
-button{border:0;border-radius:12px;padding:12px 16px;background:#a5c4a4;color:#203a29;font-weight:bold;font-size:15px}
-@media(max-width:480px){.grid{grid-template-columns:1fr}.tile{min-height:unset}}
-</style></head><body>
-<header><a class="back" href="parcours.html">← Tous les parcours</a>
-<div class="eyebrow">MISSION 50 · PARCOURS</div><h1>Mes parcours</h1><p class="muted">Quatre chemins pour progresser, gagner des points et relever des défis.</p></header>
-<main><div id="loading"><div class="card"><span class="muted">Chargement de tes données…</span></div></div>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#315b42">
 
-<div class="grid">
-<a class="tile" href="regularite.html"><div class="emoji">🔥</div><h2>Régularité</h2><p>Enchaîne les jours où tu atteins ton objectif quotidien.</p></a>
-<a class="tile" href="points.html"><div class="emoji">🏆</div><h2>Mes points</h2><p>Fais grimper ton total et débloque des récompenses.</p></a>
-<a class="tile" href="famille.html"><div class="emoji">🏡</div><h2>La famille</h2><p>Avancez ensemble vers des objectifs communs.</p></a>
-<a class="tile" href="defis.html"><div class="emoji">🎁</div><h2>Défis & surprises</h2><p>Relève des défis spéciaux et découvre des surprises.</p></a>
-</div>
-</main>
+  <link rel="stylesheet" href="commun.css">
+  <link rel="stylesheet" href="menu.css">
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SUPABASE_URL = "https://zbnaslwgfsbcwubbwbcj.supabase.co";
-const SUPABASE_KEY = "sb_publishable_zOT3Ksgaq6y15mkqrjVOOg_Hlr14C1Z";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let currentMember = null;
-const todayKey = () => new Date().toLocaleDateString('sv-SE');
-function showError(message){
-  document.getElementById("loading").innerHTML =
-    '<div class="notice">' + message + '</div><p><a class="back" href="index.html">← Retour à MISSION 50</a></p>';
-}
+  <title>Mes parcours – MISSION 50</title>
 
-async function loadPageData(){
- document.getElementById("loading").innerHTML =
- '<div class="card"><div class="eyebrow">TON ESPACE</div><h2>Bienvenue <span id="memberName"></span> !</h2><p>Choisis un parcours pour découvrir ta progression et tes prochains objectifs.</p></div>';
-}
-\nasync function initPage(){
-  const {data:{session},error:sessionError}=await supabaseClient.auth.getSession();
-  if(sessionError || !session){location.href="index.html";return;}
-  const {data:member,error}=await supabaseClient.from("family_members")
-    .select("user_id,display_name,role,family_id").eq("user_id",session.user.id).single();
-  if(error || !member){showError("Impossible de retrouver ton profil familial. Reconnecte-toi depuis MISSION 50.");return;}
-  currentMember=member;
-  const n=document.getElementById("memberName"); if(n)n.textContent=member.display_name;
-  await loadPageData();
-}
-window.addEventListener("load",initPage);
-</script>
+  <style>
+    :root {
+      --bg: #f4f3e9;
+      --ink: #243329;
+      --green: #426b50;
+      --soft: #e3f0e5;
+      --card: #fffef8;
+      --muted: #6b756c;
+    }
 
-</body></html>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Arial, sans-serif;
+    }
+
+    .page-heading {
+      padding: 20px 20px 8px;
+      max-width: 760px;
+      margin: auto;
+    }
+
+    main {
+      max-width: 760px;
+      margin: auto;
+      padding: 12px 20px 40px;
+    }
+
+    h1 {
+      font-size: 27px;
+      margin: 6px 0;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin: 0 0 12px;
+    }
+
+    p {
+      line-height: 1.5;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 2px;
+      font-weight: bold;
+      color: var(--green);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 20px;
+      margin: 0 0 16px;
+      box-shadow: 0 4px 18px #263b2410;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .tile {
+      display: block;
+      color: inherit;
+      text-decoration: none;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 4px 18px #263b2410;
+      min-height: 150px;
+    }
+
+    .tile .emoji {
+      font-size: 30px;
+    }
+
+    .tile h2 {
+      margin: 10px 0 6px;
+    }
+
+    .tile p {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    @media (max-width: 480px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tile {
+        min-height: unset;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- MENU COMMUN -->
+  <div id="sharedMenu"></div>
+
+  <header class="page-heading">
+    <div class="eyebrow">MISSION 50 · PARCOURS</div>
+    <h1>Mes parcours</h1>
+    <p class="muted">
+      Quatre chemins pour progresser, gagner des points et relever des défis.
+    </p>
+  </header>
+
+  <main>
+    <div id="loading">
+      <div class="card">
+        <span class="muted">Chargement de tes données…</span>
+      </div>
+    </div>
+
+    <div class="grid">
+
+      <a class="tile" href="regularite.html">
+        <div class="emoji">🔥</div>
+        <h2>Régularité</h2>
+        <p>Enchaîne les jours où tu atteins ton objectif quotidien.</p>
+      </a>
+
+      <a class="tile" href="points.html">
+        <div class="emoji">🏆</div>
+        <h2>Mes points</h2>
+        <p>Fais grimper ton total et débloque des récompenses.</p>
+      </a>
+
+      <a class="tile" href="famille.html">
+        <div class="emoji">🏡</div>
+        <h2>La famille</h2>
+        <p>Avancez ensemble vers des objectifs communs.</p>
+      </a>
+
+      <a class="tile" href="defis.html">
+        <div class="emoji">🎁</div>
+        <h2>Défis & surprises</h2>
+        <p>Relève des défis spéciaux et découvre des surprises.</p>
+      </a>
+
+    </div>
+  </main>
+
+  <script src="menu.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    const SUPABASE_URL = "https://zbnaslwgfsbcwubbwbcj.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_zOT3Ksgaq6y15mkqrjVOOg_Hlr14C1Z";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    let currentMember = null;
+
+    function showError(message) {
+      document.getElementById("loading").innerHTML =
+        '<div class="notice">' + message + '</div>' +
+        '<p><a href="index.html">← Retour à MISSION 50</a></p>';
+    }
+
+    async function loadPageData() {
+      document.getElementById("loading").innerHTML =
+        '<div class="card">' +
+        '<div class="eyebrow">TON ESPACE</div>' +
+        '<h2>Bienvenue <span id="memberName"></span> !</h2>' +
+        '<p>Choisis un parcours pour découvrir ta progression et tes prochains objectifs.</p>' +
+        '</div>';
+    }
+
+    async function loadSharedMenu() {
+      const host = document.getElementById("sharedMenu");
+
+      const response = await fetch("menu.html");
+
+      if (!response.ok) {
+        throw new Error("Impossible de charger le menu partagé.");
+      }
+
+      host.innerHTML = await response.text();
+
+      if (typeof afficherDateMenu === "function") {
+        afficherDateMenu();
+      }
+
+      const name = document.getElementById("connectedName");
+
+      if (name) {
+        name.textContent = currentMember.display_name;
+      }
+
+      document.querySelectorAll(".admin-only").forEach(button => {
+        button.classList.toggle(
+          "visible",
+          currentMember.role === "admin"
+        );
+      });
+
+      ["navToday", "navMissions", "navHistory", "navAdmin"].forEach(id => {
+        document.getElementById(id)?.classList.remove("active");
+      });
+
+      document.getElementById("navParcours")?.classList.add("active");
+    }
+
+    async function initPage() {
+      const {
+        data: { session },
+        error: sessionError
+      } = await supabaseClient.auth.getSession();
+
+      if (sessionError || !session) {
+        location.href = "index.html";
+        return;
+      }
+
+      const { data: member, error } = await supabaseClient
+        .from("family_members")
+        .select("user_id,display_name,role,family_id")
+        .eq("user_id", session.user.id)
+        .single();
+
+      if (error || !member) {
+        showError(
+          "Impossible de retrouver ton profil familial. Reconnecte-toi depuis MISSION 50."
+        );
+        return;
+      }
+
+      currentMember = member;
+      window.currentMember = member;
+
+      await loadSharedMenu();
+
+      const name = document.getElementById("memberName");
+
+      if (name) {
+        name.textContent = member.display_name;
+      }
+
+      await loadPageData();
+    }
+
+    window.addEventListener("load", initPage);
+  </script>
+
+</body>
+</html>
