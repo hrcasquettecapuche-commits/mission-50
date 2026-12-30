@@ -607,7 +607,9 @@ if (assignmentError) {
   }
 
   rewardDisplay.innerHTML = rewardHTML;
-    async function loadSharedMenu() {
+}
+
+async function loadSharedMenu() {
       const host = document.getElementById("sharedMenu");
 
       const response = await fetch("menu.html");
