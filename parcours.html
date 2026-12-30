@@ -508,23 +508,56 @@ if (assignmentError) {
         assignment.user_id === currentMember.user_id
     )
   );
-
-  // 5. Récupérer les privilèges déjà débloqués
- const { data: unlocks, error: unlockError } = await supabaseClient
+// 5. Vérifier et enregistrer les privilèges débloqués
+const { data: existingUnlocks, error: unlockError } = await supabaseClient
   .from("privilege_unlocks")
   .select("privilege_id, obtained_at")
   .eq("family_id", currentMember.family_id)
   .eq("user_id", currentMember.user_id);
 
-  if (unlockError) {
-    console.error("Erreur chargement des déblocages :", unlockError);
-    document.getElementById("pointsRemaining").textContent =
-      "Déblocages indisponibles";
-    return;
-  }  const unlockedIds = new Set(
-    (unlocks || []).map(unlock => unlock.privilege_id)
-  );
+if (unlockError) {
+  console.error("Erreur chargement des déblocages :", unlockError);
+  document.getElementById("pointsRemaining").textContent =
+    "Déblocages indisponibles";
+  return;
+}
 
+// Repérer les privilèges dont le seuil est atteint
+const newUnlocks = memberPrivileges
+  .filter(privilege =>
+    totalPoints >= Number(privilege.points_required) &&
+    !(existingUnlocks || []).some(
+      unlock => unlock.privilege_id === privilege.id
+    )
+  )
+  .map(privilege => ({
+    privilege_id: privilege.id,
+    family_id: currentMember.family_id,
+    user_id: currentMember.user_id
+  }));
+
+// Enregistrer les nouveaux déblocages
+let unlocks = existingUnlocks || [];
+
+if (newUnlocks.length > 0) {
+  const { data: insertedUnlocks, error: insertError } = await supabaseClient
+    .from("privilege_unlocks")
+    .insert(newUnlocks)
+    .select("privilege_id, obtained_at");
+
+  if (insertError) {
+    console.error("Erreur création des déblocages :", insertError);
+    document.getElementById("pointsRemaining").textContent =
+      "Erreur de déblocage";
+    return;
+  }
+
+  unlocks = [...unlocks, ...(insertedUnlocks || [])];
+}
+
+const unlockedIds = new Set(
+  unlocks.map(unlock => unlock.privilege_id)
+);
   // 6. Séparer les récompenses débloquées et celles à venir
   const unlockedPrivileges = memberPrivileges
     .filter(privilege => unlockedIds.has(privilege.id))
