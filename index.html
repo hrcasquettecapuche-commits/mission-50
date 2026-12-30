@@ -1340,7 +1340,8 @@ console.log("Propriétaire :", mission.name, row.user_id);
     date: row.scheduled_date,
     category: row.category || "Autres",
     missionMode: row.mission_mode || "collective",
-    assignedMembers: row.assigned_members || []
+assignedMembers: row.assigned_members || [],
+requiredValidations: row.required_validations || 2
   }));
 
   render();
