@@ -980,7 +980,7 @@ function openMissionEditor(id) {
     alert("Accès réservé à l'administratrice.");
     return;
   }
-  const mission = data.missions.find(m => m.id === id);
+  const mission = data.missions.find(m => String(m.id) === String(id));
 
   if (!mission) {
     alert("Mission introuvable.");
