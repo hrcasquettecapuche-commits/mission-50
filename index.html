@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="mission50.png">
 <title>MISSION 50</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="themes.js"></script>
   <script>
 const SUPABASE_URL = "https://zbnaslwgfsbcwubbwbcj.supabase.co";
 const SUPABASE_KEY = "sb_publishable_zOT3Ksgaq6y15mkqrjVOOg_Hlr14C1Z";
@@ -200,17 +201,7 @@ h2{font-size:21px}
 
 
       <label>Thème de la mission</label>
-<select id="newCategory">
-  <option value="Cuisine">🍳 Cuisine</option>
-  <option value="Chambre">🛏️ Chambre</option>
-  <option value="Salon">🛋️ Salon</option>
-  <option value="Salle de bain">🚿 Salle de bain</option>
-  <option value="Linge">🧺 Linge</option>
-  <option value="Animaux">🐾 Animaux</option>
-  <option value="Poubelles">🗑️ Poubelles</option>
-  <option value="Balai">🧹 Balai</option>
-  <option value="Autres">📦 Autres</option>
-</select>
+<select id="newCategory"></select>
       <label>Délai avant de refaire cette mission</label>
 <select id="newCooldown">
   <option value="0">Dès le lendemain</option>
@@ -315,17 +306,7 @@ h2{font-size:21px}
   </div>
 </div>
     <label>Thème de la mission</label>
-<select id="editCategory">
-  <option value="Cuisine">🍳 Cuisine</option>
-  <option value="Chambre">🛏️ Chambre</option>
-  <option value="Salon">🛋️ Salon</option>
-  <option value="Salle de bain">🚿 Salle de bain</option>
-  <option value="Linge">🧺 Linge</option>
-  <option value="Animaux">🐾 Animaux</option>
-  <option value="Poubelles">🗑️ Poubelles</option>
-  <option value="Balai">🧹 Balai</option>
-  <option value="Autres">📦 Autres</option>
-</select>
+<select id="editCategory"></select>
     <label>Délai avant de refaire cette mission</label>
 <select id="editCooldown">
   <option value="0">Dès le lendemain</option>
@@ -515,33 +496,12 @@ if (score >= data.goal) {
 
   let availableMissions = list.filter(m => !data.done[doneKey(m)]);
   let completedMissions = data.todayCompletions || [];
-
- const categories = [
-  "Cuisine",
-  "Chambre",
-  "Salon",
-  "Salle de bain",
-  "Linge",
-  "Animaux",
-  "Poubelles",
-  "Balai",
-  "Autres"
-];
-const categoryStyles = {
-  "Cuisine": { color: "#FFF0D9", icon: "🍳" },
-  "Chambre": { color: "#E8E2FA", icon: "🛏️" },
-  "Salon": { color: "#DDEFE4", icon: "🛋️" },
-  "Salle de bain": { color: "#DDEFFA", icon: "🚿" },
-  "Linge": { color: "#FCE2EB", icon: "🧺" },
-  "Animaux": { color: "#FCE8D5", icon: "🐾" },
-  "Poubelles": { color: "#E5E5E5", icon: "🗑️" },
-  "Balai": { color: "#E2EBD9", icon: "🧹" },
-  "Autres": { color: "#E9E9E9", icon: "📦" }
-};
-
+const categories = window.MISSION_THEMES;
+ 
   document.getElementById("missionList").innerHTML =
     `<h3>À faire</h3>` +
-    (categories.map(category => {
+   (categories.map(theme => {
+  const category = theme.name;
       const missions = availableMissions.filter(m =>
         (m.category || "Autres") === category
       );
@@ -549,14 +509,14 @@ const categoryStyles = {
       if (!missions.length) return "";
 
       return `<h4 style="
-        background:${categoryStyles[category].color};
+        background:${theme.color};
         padding:12px 16px;
         border-radius:12px;
         margin:18px 0 10px;
         color:#555;
         font-size:17px;
         font-weight:600;
-      ">${categoryStyles[category].icon} ${category}</h4>` +
+      ">${theme.icon} ${category}</h4>` +
         missions.map(m => `
           <div class="mission">
             <div>
@@ -1240,6 +1200,16 @@ function stopTimer(){
  clearInterval(timerInterval);timerInterval=null;
  document.getElementById("timerButton").textContent="Reprendre";
 }
+function buildThemeChoices() {
+  const options = window.MISSION_THEMES.map(theme =>
+    `<option value="${theme.name}">${theme.icon} ${theme.name}</option>`
+  ).join("");
+
+  document.getElementById("newCategory").innerHTML = options;
+  document.getElementById("editCategory").innerHTML = options;
+}
+
+buildThemeChoices();
 render();
   
 async function loadCompletions() {
