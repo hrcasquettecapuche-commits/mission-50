@@ -178,10 +178,22 @@ h2{font-size:21px}
 
 <label>Nature de la mission</label>
 <select id="newMissionMode" onchange="toggleMissionRecipients()">
-  <option value="collective">Collective – une seule validation pour tous</option>
-  <option value="individual">Individuelle – chacun gagne ses points</option>
+  <option value="collective">⚡ Collective – le premier qui valide gagne</option>
+  <option value="individual">👤 Individuelle – chacun gagne ses points</option>
+  <option value="multiple">🤝 À plusieurs – plusieurs validations nécessaires</option>
 </select>
 
+<div id="newRequiredValidationsBox" class="hidden">
+  <label>Nombre de personnes nécessaires</label>
+  <input
+    id="newRequiredValidations"
+    type="number"
+    min="2"
+    max="5"
+    value="2"
+  >
+  <p class="small">La mission disparaîtra lorsque ce nombre de personnes l'aura validée.</p>
+</div>
 <div id="missionRecipientsBox" class="hidden">
   <label>Qui doit réaliser cette mission ?</label>
 
