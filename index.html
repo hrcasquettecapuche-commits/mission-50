@@ -1540,26 +1540,33 @@ async function logoutMission50() {
  <script>
 function syncSharedMenu(activePage) {
   const member = window.currentMember;
-console.log("MEMBRE CONNECTÉ :", member);
   if (!member) return;
 
   const name = document.getElementById("connectedName");
-  if (name) {
-    name.textContent = member.display_name;
-  }
+  if (name) name.textContent = member.display_name;
 
   document.querySelectorAll(".admin-only").forEach(button => {
-  button.classList.toggle("visible", member.role === "admin");
-});
+    button.classList.toggle("visible", member.role === "admin");
+  });
 
-  document.getElementById("navToday")?.classList.toggle("active", activePage === "today" || activePage === "home");
-document.getElementById("navMissions")?.classList.toggle("active", activePage === "missions");
-document.getElementById("navHistory")?.classList.toggle("active", activePage === "history");
-  document.getElementById("navParcours")?.classList.toggle(
-  "active",
-  activePage === "parcours"
-);
-document.getElementById("navAdmin")?.classList.toggle("active", activePage === "adminMissions");
+  const activeButtons = {
+    today: "navToday",
+    home: "navToday",
+    missions: "navMissions",
+    history: "navHistory",
+    parcours: "navParcours",
+    adminMissions: "navMissions"
+  };
+
+  document.querySelectorAll(".main-nav button").forEach(button => {
+    button.classList.remove("active");
+  });
+
+  const activeButton = document.getElementById(activeButtons[activePage]);
+
+  if (activeButton) {
+    activeButton.classList.add("active");
+  }
 }
 
 fetch("menu.html")
@@ -1570,6 +1577,7 @@ fetch("menu.html")
     afficherDateMenu();
     syncSharedMenu("today");
   });
+  
 </script>
 </body>
 </html>
