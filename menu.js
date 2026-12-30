@@ -52,6 +52,8 @@ if (!nameElement) {
 
 if (typeof updateActiveMenu === "function") {
   updateActiveMenu(window.currentMenuPage || "today");
+} else if (typeof window.syncSharedMenu === "function") {
+  window.syncSharedMenu(window.currentMenuPage || "history");
 }
 
   } catch (error) {
