@@ -187,12 +187,27 @@ h1 {
 
 </a>
 
-      <a class="tile" href="points.html">
-        <div class="emoji">🏆</div>
-        <h2>Mes points</h2>
-        <p>Fais grimper ton total et débloque des récompenses.</p>
-      </a>
+     <a class="tile" href="points.html">
+  <h2>🏆 Mes points</h2>
 
+  <div class="points-layout">
+    <div class="points-circle" id="pointsCircle">
+      <div class="points-circle-inner">
+        <strong id="pointsTotal">0</strong>
+        <span>points</span>
+      </div>
+    </div>
+
+    <div class="points-info">
+      <strong id="pointsRemaining">Chargement...</strong>
+      <p id="pointsProgressText"></p>
+    </div>
+  </div>
+
+  <div class="points-next" id="nextReward">
+    🎁 Prochaine récompense
+  </div>
+</a>
       <a class="tile" href="famille.html">
         <div class="emoji">🏡</div>
         <h2>La famille</h2>
