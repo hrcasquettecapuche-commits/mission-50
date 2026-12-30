@@ -488,6 +488,9 @@ async function loadPrivileges() {
     .select("privilege_id, user_id, obtained_at")
     .eq("family_id", currentMember.family_id);
 
+  console.log("Déblocages visibles par l'administration :", unlocks);
+console.log("Erreur de lecture :", unlockError);
+
   if (unlockError) {
     list.textContent = "Erreur de chargement des récompenses : " + unlockError.message;
     return;
