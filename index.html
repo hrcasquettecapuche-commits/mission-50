@@ -998,8 +998,17 @@ function openMissionEditor(id) {
   document.getElementById("editRepeat").value = mission.repeat;
   document.getElementById("editDate").value = mission.date || "";
 
- document.getElementById("editMissionMode").value =
-  mission.missionMode || "collective";
+const selectMode = document.getElementById("editMissionMode");
+
+const mode = ["collective", "individual", "multiple"].includes(mission.missionMode)
+  ? mission.missionMode
+  : "collective";
+
+selectMode.value = mode;
+
+console.log("Mission ouverte :", mission);
+console.log("Mode enregistré :", mission.missionMode);
+console.log("Mode sélectionné :", selectMode.value);
 
 document.getElementById("editRequiredValidations").value =
   mission.requiredValidations || 2;
@@ -1366,7 +1375,9 @@ console.log("Propriétaire :", mission.name, row.user_id);
     days: row.weekdays,
     date: row.scheduled_date,
     category: row.category || "Autres",
-    missionMode: row.mission_mode || "collective",
+    missionMode: ["collective", "individual", "multiple"].includes(row.mission_mode)
+  ? row.mission_mode
+  : "collective",
 assignedMembers: row.assigned_members || [],
 requiredValidations: row.required_validations || 2
   }));
