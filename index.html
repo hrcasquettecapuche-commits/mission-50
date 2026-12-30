@@ -1043,7 +1043,11 @@ async function saveMissionEdits() {
   const date = document.getElementById("editDate").value;
   const missionMode = document.getElementById("editMissionMode").value;
 
-  let assignedMembers = [];
+const requiredValidations = missionMode === "multiple"
+  ? Math.min(5, Math.max(2, Number(document.getElementById("editRequiredValidations").value) || 2))
+  : 2;
+
+let assignedMembers = [];
 
   if (missionMode === "individual") {
     const allChecked = document.getElementById("editAssignAllMembers").checked;
