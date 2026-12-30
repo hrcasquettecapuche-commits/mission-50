@@ -527,14 +527,17 @@ if (score >= data.goal) {
   "Balai",
   "Autres"
 ];
-  const categoryStyles = {
-    "Cuisine": { color: "#FFF0D9", icon: "🍳" },
-    "Chambre": { color: "#E8E2FA", icon: "🛏️" },
-    "Salon": { color: "#DDEFE4", icon: "🛋️" },
-    "Salle de bain": { color: "#DDEFFA", icon: "🚿" },
-    "Linge": { color: "#FCE2EB", icon: "🧺" },
-    "Autres": { color: "#E9E9E9", icon: "🧹" }
-  };
+const categoryStyles = {
+  "Cuisine": { color: "#FFF0D9", icon: "🍳" },
+  "Chambre": { color: "#E8E2FA", icon: "🛏️" },
+  "Salon": { color: "#DDEFE4", icon: "🛋️" },
+  "Salle de bain": { color: "#DDEFFA", icon: "🚿" },
+  "Linge": { color: "#FCE2EB", icon: "🧺" },
+  "Animaux": { color: "#FCE8D5", icon: "🐾" },
+  "Poubelles": { color: "#E5E5E5", icon: "🗑️" },
+  "Balai": { color: "#E2EBD9", icon: "🧹" },
+  "Autres": { color: "#E9E9E9", icon: "📦" }
+};
 
   document.getElementById("missionList").innerHTML =
     `<h3>À faire</h3>` +
