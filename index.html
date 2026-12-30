@@ -693,11 +693,16 @@ async function complete(id) {
   }
 }
 
-  function toggleMissionRecipients() {
+function toggleMissionRecipients() {
   const mode = document.getElementById("newMissionMode").value;
-  const box = document.getElementById("missionRecipientsBox");
 
-  box.classList.toggle("hidden", mode !== "individual");
+  // Affichage des membres uniquement pour les missions individuelles
+  document.getElementById("missionRecipientsBox")
+    .classList.toggle("hidden", mode !== "individual");
+
+  // Affichage du nombre de validations pour les missions à plusieurs
+  document.getElementById("newRequiredValidationsBox")
+    .classList.toggle("hidden", mode !== "multiple");
 }
 
 function toggleAllMembers() {
