@@ -459,56 +459,119 @@ async function loadPrivileges() {
     .order("created_at", { ascending: false });
 
   const list = document.getElementById("privilegeList");
+
   if (error) {
     list.textContent = "Erreur de chargement : " + error.message;
     return;
   }
+
   if (!data || !data.length) {
     list.textContent = "Aucun privilège pour le moment. Tu peux créer le premier ci-dessus.";
     return;
   }
 
   const ids = data.map(p => p.id);
+
   const { data: assignments, error: assignmentError } = await supabaseClient
     .from("privilege_members")
     .select("privilege_id, user_id")
     .eq("family_id", currentMember.family_id)
     .in("privilege_id", ids);
+
   if (assignmentError) {
     list.textContent = "Erreur de chargement des bénéficiaires : " + assignmentError.message;
     return;
   }
 
+  const { data: unlocks, error: unlockError } = await supabaseClient
+    .from("privilege_unlocks")
+    .select("privilege_id, user_id, obtained_at")
+    .eq("family_id", currentMember.family_id);
+
+  if (unlockError) {
+    list.textContent = "Erreur de chargement des récompenses : " + unlockError.message;
+    return;
+  }
+
   list.innerHTML = data.map(p => {
-    const selected = (assignments || []).filter(a => a.privilege_id === p.id).map(a => a.user_id);
-    const allSelected = selected.length === familyMembers.length && familyMembers.every(m => selected.includes(m.user_id));
+    const selected = (assignments || [])
+      .filter(a => a.privilege_id === p.id)
+      .map(a => a.user_id);
+
+    const allSelected =
+      selected.length === familyMembers.length &&
+      familyMembers.every(m => selected.includes(m.user_id));
+
     const recipient = selected.length
       ? (allSelected
           ? "Toute la famille"
-          : selected.map(id => familyMembers.find(m => m.user_id === id)?.display_name || "Membre inconnu").join(", "))
+          : selected.map(id =>
+              familyMembers.find(m => m.user_id === id)?.display_name || "Membre inconnu"
+            ).join(", "))
       : (p.target_user_id
           ? (familyMembers.find(m => m.user_id === p.target_user_id)?.display_name || "Membre ciblé")
           : "Toute la famille (ancien privilège)");
+
+    const beneficiaries = selected.length
+      ? selected
+      : (p.target_user_id ? [p.target_user_id] : familyMembers.map(m => m.user_id));
+
+    const rewardStatuses = beneficiaries.map(userId => {
+      const member = familyMembers.find(m => m.user_id === userId);
+      const name = member?.display_name || "Membre inconnu";
+
+      const unlock = (unlocks || []).find(
+        u => u.privilege_id === p.id && u.user_id === userId
+      );
+
+      if (!unlock) {
+        return `<div class="muted">🔒 ${escapeHTML(name)} : pas encore débloqué</div>`;
+      }
+
+      if (unlock.obtained_at) {
+        const date = new Date(unlock.obtained_at).toLocaleDateString("fr-FR");
+        return `<div class="muted">🎁 ${escapeHTML(name)} : obtenu le ${date}</div>`;
+      }
+
+      return `
+        <div class="muted">
+          🔓 ${escapeHTML(name)} : débloqué
+          <button class="secondary" onclick="markPrivilegeObtained('${p.id}', '${userId}')">
+            🎁 Marquer comme obtenu
+          </button>
+        </div>`;
+    }).join("");
+
     return `
       <div class="privilege">
         <div class="privilege-top">
           <div>
             <strong>${escapeHTML(p.title)}</strong>
             <div class="muted">${escapeHTML(p.description || "")}</div>
-            <div class="muted" style="margin-top:7px">${p.points_required} points · ${escapeHTML(recipient)}</div>
+            <div class="muted" style="margin-top:7px">
+              ${p.points_required} points · ${escapeHTML(recipient)}
+            </div>
           </div>
-          <span class="status ${p.active ? "" : "off"}">${p.active ? "Actif" : "Inactif"}</span>
+          <span class="status ${p.active ? "" : "off"}">
+            ${p.active ? "Actif" : "Inactif"}
+          </span>
         </div>
+
+        <div style="margin-top:12px">
+          ${rewardStatuses}
+        </div>
+
         <div class="actions">
           <button onclick="editPrivilege('${p.id}')">✏️ Modifier</button>
-          <button class="secondary" onclick="togglePrivilege('${p.id}', ${!p.active})">${p.active ? "Désactiver" : "Réactiver"}</button>
+          <button class="secondary" onclick="togglePrivilege('${p.id}', ${!p.active})">
+            ${p.active ? "Désactiver" : "Réactiver"}
+          </button>
           <button class="danger" onclick="deletePrivilege('${p.id}')">🗑 Supprimer</button>
         </div>
       </div>`;
   }).join("");
 }
-
-async function editPrivilege(id) {
+  async function editPrivilege(id) {
   const { data: p, error } = await supabaseClient
     .from("privileges")
     .select("*")
@@ -580,6 +643,37 @@ async function deletePrivilege(id) {
     return;
   }
   if (editingPrivilegeId === id) resetForm();
+  await loadPrivileges();
+}
+  async function markPrivilegeObtained(privilegeId, userId) {
+  if (!currentMember || currentMember.role !== "admin") return;
+
+  if (!confirm("Confirmer que cette récompense a bien été remise ?")) {
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("privilege_unlocks")
+    .update({
+      obtained_at: new Date().toISOString()
+    })
+    .eq("privilege_id", privilegeId)
+    .eq("user_id", userId)
+    .eq("family_id", currentMember.family_id)
+    .is("obtained_at", null)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    alert("Impossible d'enregistrer la récompense : " + error.message);
+    return;
+  }
+
+  if (!data) {
+    alert("Aucun déblocage correspondant trouvé. Vérifie les autorisations ou l'état de cette récompense.");
+    return;
+  }
+
   await loadPrivileges();
 }
 
