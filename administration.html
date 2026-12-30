@@ -370,6 +370,7 @@ function openAdminMissionEditor(id) {
   document.getElementById("editName").value = m.title || "";
   document.getElementById("editPoints").value = m.points || 1;
   document.getElementById("editMissionMode").value = m.mission_mode || "collective";
+document.getElementById("editRequiredValidations").value = m.required_validations || 2;
   document.getElementById("editCategory").value = m.category || "Autres";
   document.getElementById("editCooldown").value = String(m.cooldown_days ?? 0);
   document.getElementById("editType").value = m.mission_type || "check";
