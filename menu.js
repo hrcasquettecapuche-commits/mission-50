@@ -46,9 +46,13 @@ if (!nameElement) {
     window.currentMember = member;
     nameElement.textContent = member.display_name;
 
-   document.querySelectorAll(".admin-only").forEach(button => {
+  document.querySelectorAll(".admin-only").forEach(button => {
   button.classList.toggle("visible", member.role === "admin");
 });
+
+if (typeof updateActiveMenu === "function") {
+  updateActiveMenu(window.currentMenuPage || "today");
+}
 
   } catch (error) {
     console.error("Erreur du menu :", error);
