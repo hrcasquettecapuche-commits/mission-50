@@ -1099,7 +1099,8 @@ let assignedMembers = [];
       weekdays: repeat === "weekly" ? weekdays : [],
       scheduled_date: repeat === "once" ? date : null,
       mission_mode: missionMode,
-      assigned_members: assignedMembers
+assigned_members: assignedMembers,
+required_validations: requiredValidations
     })
     .eq("id", editingMissionId)
     .eq("family_id", window.currentMember.family_id);
