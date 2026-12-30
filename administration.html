@@ -488,7 +488,7 @@ async function loadPrivileges() {
     .select("privilege_id, user_id, obtained_at")
     .eq("family_id", currentMember.family_id);
 
-  console.log("Déblocages visibles par l'administration :", unlocks);
+  console.log("Déblocages visibles par l'administration :", JSON.stringify(unlocks, null, 2));
 console.log("Erreur de lecture :", unlockError);
 
   if (unlockError) {
