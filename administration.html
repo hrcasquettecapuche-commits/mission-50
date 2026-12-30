@@ -84,9 +84,10 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
           <input id="editPoints" type="number" min="1" step="1">
           <label for="editMissionMode">Nature de la mission</label>
           <select id="editMissionMode" onchange="toggleEditMissionRecipients()">
-            <option value="collective">Collective – une seule validation pour tous</option>
-            <option value="individual">Individuelle – chacun gagne ses points</option>
-          </select>
+  <option value="collective">⚡ Collective – une seule validation pour tous</option>
+  <option value="individual">👤 Individuelle – chacun gagne ses points</option>
+  <option value="multiple">🤝 À plusieurs – plusieurs validations nécessaires</option>
+</select>
           <div id="editMissionRecipientsBox" class="hidden">
             <label class="checkline"><input type="checkbox" id="editAssignAllMembers" onchange="toggleEditAllMembers()"> Toute la famille</label>
             <div id="editIndividualMembers"></div>
