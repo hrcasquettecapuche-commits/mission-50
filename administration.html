@@ -274,17 +274,7 @@ async function loadAdminMissions() {
     return;
   }
 
- const categories = [
-  "Cuisine",
-  "Chambre",
-  "Salon",
-  "Salle de bain",
-  "Linge",
-  "Animaux",
-  "Poubelles",
-  "Balai",
-  "Autres"
-];
+  const categories = window.MISSION_THEMES;
 
   list.innerHTML = categories.map(category => {
    const missions = adminMissions
