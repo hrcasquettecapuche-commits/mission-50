@@ -415,10 +415,10 @@ if (nextMilestone) {
     .reverse()
     .find(p => p < nextMilestone) || 0;
 
-  const progress = (
-    (streak - previousMilestone) /
-    (nextMilestone - previousMilestone)
-  ) * 100;
+  const progress = Math.max(0, Math.min(100,
+    ((streak - previousMilestone) /
+    (nextMilestone - previousMilestone)) * 100
+  ));
 
   progressFill.style.width = progress + "%";
 
@@ -431,10 +431,10 @@ if (nextMilestone) {
 
 } else {
   progressFill.style.width = "100%";
-  nextText.textContent = "🏆 Bravo ! Tu as atteint le palier des 100 jours !";
+  nextText.textContent =
+    "🏆 Bravo ! Tu as atteint le palier des 100 jours !";
 }
-
-  document.getElementById("streakMessage").textContent =
+      document.getElementById("streakMessage").textContent =
     streak === 1 && totals[key(yesterday)] < 50
       ? "Nouveau départ !"
       : "";
