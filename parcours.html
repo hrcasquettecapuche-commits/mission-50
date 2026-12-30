@@ -306,6 +306,37 @@ h1 {
       
 }
 
+    async function loadPointsSummary() {
+  const { data: rows, error } = await supabaseClient
+    .from("mission_completions")
+    .select("points_awarded")
+    .eq("family_id", currentMember.family_id)
+    .eq("user_id", currentMember.user_id);
+
+  if (error) {
+    console.error("Erreur chargement des points :", error);
+    document.getElementById("pointsRemaining").textContent =
+      "Points indisponibles";
+    return;
+  }
+
+  const totalPoints = (rows || []).reduce(
+    (total, row) => total + Number(row.points_awarded || 0),
+    0
+  );
+
+  document.getElementById("pointsTotal").textContent = totalPoints;
+
+  document.getElementById("pointsRemaining").textContent =
+    "Tes points s'accumulent !";
+
+  document.getElementById("pointsProgressText").textContent =
+    "Continue tes missions pour débloquer des récompenses.";
+
+  document.getElementById("nextReward").textContent =
+    "🎁 Prochaine récompense à découvrir";
+}
+
     async function loadSharedMenu() {
       const host = document.getElementById("sharedMenu");
 
