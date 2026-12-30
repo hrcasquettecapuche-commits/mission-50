@@ -297,9 +297,22 @@ h2{font-size:21px}
 
 <label>Nature de la mission</label>
 <select id="editMissionMode" onchange="toggleEditMissionRecipients()">
-  <option value="collective">Collective – une seule validation pour tous</option>
-  <option value="individual">Individuelle – chacun gagne ses points</option>
+  <option value="collective">⚡ Collective – une seule validation pour tous</option>
+  <option value="individual">👤 Individuelle – chacun gagne ses points</option>
+  <option value="multiple">🤝 À plusieurs – plusieurs validations nécessaires</option>
 </select>
+
+<div id="editRequiredValidationsBox" class="hidden">
+  <label>Nombre de personnes nécessaires</label>
+  <input
+    id="editRequiredValidations"
+    type="number"
+    min="2"
+    max="5"
+    value="2"
+  >
+  <p class="small">La mission disparaîtra lorsque ce nombre de personnes l'aura validée.</p>
+</div>
 
 <div id="editMissionRecipientsBox" class="hidden">
   <label>Qui doit réaliser cette mission ?</label>
@@ -726,6 +739,9 @@ function toggleAllMembers() {
   const cooldown = Number(document.getElementById("newCooldown").value);
   const repeat = document.getElementById("newRepeat").value;
   const missionMode = document.getElementById("newMissionMode").value;
+    const requiredValidations = missionMode === "multiple"
+  ? Math.max(2, Number(document.getElementById("newRequiredValidations").value) || 2)
+  : 2;
 
   if (!name || points < 1) {
     alert("Indique un nom et un nombre de points valide.");
@@ -788,8 +804,9 @@ function toggleAllMembers() {
     scheduled_date: scheduledDate,
     assigned_to: null,
     mission_mode: missionMode,
-    assigned_members: assignedMembers,
-    active: true,
+assigned_members: assignedMembers,
+required_validations: requiredValidations,
+active: true,
     created_by: userData.user.id
   });
 
@@ -921,9 +938,12 @@ function toggleDays(){
   let editingMissionId = null;
 function toggleEditMissionRecipients() {
   const mode = document.getElementById("editMissionMode").value;
-  const box = document.getElementById("editMissionRecipientsBox");
 
-  box.classList.toggle("hidden", mode !== "individual");
+  document.getElementById("editMissionRecipientsBox")
+    .classList.toggle("hidden", mode !== "individual");
+
+  document.getElementById("editRequiredValidationsBox")
+    .classList.toggle("hidden", mode !== "multiple");
 }
 
 function toggleEditAllMembers() {
@@ -957,10 +977,13 @@ function openMissionEditor(id) {
   document.getElementById("editRepeat").value = mission.repeat;
   document.getElementById("editDate").value = mission.date || "";
 
-  document.getElementById("editMissionMode").value =
-    mission.missionMode || "collective";
+ document.getElementById("editMissionMode").value =
+  mission.missionMode || "collective";
 
-  const assigned = mission.assignedMembers || [];
+document.getElementById("editRequiredValidations").value =
+  mission.requiredValidations || 2;
+
+const assigned = mission.assignedMembers || [];
 
   document.getElementById("editAssignAllMembers").checked =
     mission.missionMode === "individual" &&
