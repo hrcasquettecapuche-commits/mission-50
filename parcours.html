@@ -521,9 +521,7 @@ if (assignmentError) {
     document.getElementById("pointsRemaining").textContent =
       "Déblocages indisponibles";
     return;
-  }
-
-  const unlockedIds = new Set(
+  }  const unlockedIds = new Set(
     (unlocks || []).map(unlock => unlock.privilege_id)
   );
 
@@ -543,49 +541,58 @@ if (assignmentError) {
   const lastUnlocked = unlockedPrivileges[0];
   const next = lockedPrivileges[0];
 
+  // Retrouver les informations du dernier privilège débloqué
+  const lastUnlock = lastUnlocked
+    ? (unlocks || []).find(
+        unlock => unlock.privilege_id === lastUnlocked.id
+      )
+    : null;
+
   // 7. Afficher la récompense débloquée et la suivante
   const rewardDisplay = document.getElementById("nextReward");
 
   let rewardHTML = "";
-if (lastUnlocked) {
-  rewardHTML += `
-    <div style="display:flex; align-items:center; gap:8px;">
-      <span style="width:28px; height:28px; display:inline-flex; flex-shrink:0;">
-        <svg viewBox="0 0 120 125" aria-hidden="true">
-          <rect x="22" y="52" width="76" height="65" rx="13" fill="#D69A27"/>
-          <path d="M37 52 L37 35 A23 23 0 0 1 78 19 L91 33"
-            fill="none" stroke="#D69A27" stroke-width="11"
-            stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="60" cy="78" r="7" fill="white"/>
-          <path d="M60 85 V99" stroke="white" stroke-width="5"
-            stroke-linecap="round"/>
-        </svg>
-      </span>
-      <strong>${lastUnlocked.title}</strong>
-    </div>
-    <div style="font-size:12px; color:#426b50; margin-top:4px;">
-      Privilège débloqué !
-    </div>
-  `;
-}
 
-if (next) {
-  rewardHTML += `
-    <div style="margin-top:10px; display:flex; align-items:center; gap:8px;">
-      <span style="width:28px; height:28px; display:inline-flex; flex-shrink:0;">
-        <svg viewBox="0 0 120 125" aria-hidden="true">
-          <rect x="22" y="52" width="76" height="65" rx="13" fill="#64748b"/>
-          <path d="M37 52 V36 A23 23 0 0 1 83 36 V52"
-            fill="none" stroke="#64748b" stroke-width="11"
-            stroke-linecap="round"/>
-          <circle cx="60" cy="78" r="7" fill="white"/>
-          <path d="M60 85 V99" stroke="white" stroke-width="5"
-            stroke-linecap="round"/>
-        </svg>
-      </span>
-      <strong>${next.title}</strong>
-    </div>
-  `;
+  if (lastUnlocked) {
+    rewardHTML += `
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="width:28px; height:28px; display:inline-flex; flex-shrink:0;">
+          <svg viewBox="0 0 120 125" aria-hidden="true">
+            <rect x="22" y="52" width="76" height="65" rx="13" fill="#D69A27"/>
+            <path d="M37 52 L37 35 A23 23 0 0 1 78 19 L91 33"
+              fill="none" stroke="#D69A27" stroke-width="11"
+              stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="60" cy="78" r="7" fill="white"/>
+            <path d="M60 85 V99" stroke="white" stroke-width="5"
+              stroke-linecap="round"/>
+          </svg>
+        </span>
+        <strong>${lastUnlocked.title}</strong>
+      </div>
+      <div style="font-size:12px; color:#426b50; margin-top:4px;">
+        ${lastUnlock?.obtained_at ? "🎁 Récompense obtenue !" : "🔓 Privilège débloqué !"}
+      </div>
+    `;
+  }
+
+  if (next) {
+    rewardHTML += `
+      <div style="margin-top:10px; display:flex; align-items:center; gap:8px;">
+        <span style="width:28px; height:28px; display:inline-flex; flex-shrink:0;">
+          <svg viewBox="0 0 120 125" aria-hidden="true">
+            <rect x="22" y="52" width="76" height="65" rx="13" fill="#64748b"/>
+            <path d="M37 52 V36 A23 23 0 0 1 83 36 V52"
+              fill="none" stroke="#64748b" stroke-width="11"
+              stroke-linecap="round"/>
+            <circle cx="60" cy="78" r="7" fill="white"/>
+            <path d="M60 85 V99" stroke="white" stroke-width="5"
+              stroke-linecap="round"/>
+          </svg>
+        </span>
+        <strong>${next.title}</strong>
+      </div>
+    `;
+
     const remaining = Math.max(
       0,
       Number(next.points_required) - totalPoints
