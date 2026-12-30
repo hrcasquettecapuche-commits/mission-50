@@ -270,14 +270,22 @@ async function loadAdminMissions() {
     return;
   }
 
-  const categories = [...new Set(
-  adminMissions.map(m => m.category || "Autres")
-)].sort((a, b) => a.localeCompare(b, "fr"));
+ const categories = [
+  "Cuisine",
+  "Chambre",
+  "Salon",
+  "Salle de bain",
+  "Linge",
+  "Animaux",
+  "Poubelles",
+  "Balai",
+  "Autres"
+];
 
   list.innerHTML = categories.map(category => {
-    const missions = adminMissions
-      .filter(m => (m.category || "Autres") === category)
-      .sort((a, b) => a.points - b.points);
+   const missions = adminMissions
+  .filter(m => (m.category || "Autres") === category)
+  .sort((a, b) => a.title.localeCompare(b.title, "fr"));
 
     if (!missions.length) return "";
 
