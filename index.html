@@ -516,8 +516,17 @@ if (score >= data.goal) {
   let availableMissions = list.filter(m => !data.done[doneKey(m)]);
   let completedMissions = data.todayCompletions || [];
 
-  const categories = ["Cuisine", "Chambre", "Salon", "Salle de bain", "Linge", "Autres"];
-
+ const categories = [
+  "Cuisine",
+  "Chambre",
+  "Salon",
+  "Salle de bain",
+  "Linge",
+  "Animaux",
+  "Poubelles",
+  "Balai",
+  "Autres"
+];
   const categoryStyles = {
     "Cuisine": { color: "#FFF0D9", icon: "🍳" },
     "Chambre": { color: "#E8E2FA", icon: "🛏️" },
