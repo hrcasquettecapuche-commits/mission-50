@@ -306,15 +306,16 @@ h1 {
       
 }
 
-    async function loadPointsSummary() {
-  const { data: rows, error } = await supabaseClient
+   async function loadPointsSummary() {
+  // 1. Récupérer les points personnels
+  const { data: rows, error: pointsError } = await supabaseClient
     .from("mission_completions")
     .select("points_awarded")
     .eq("family_id", currentMember.family_id)
     .eq("user_id", currentMember.user_id);
 
-  if (error) {
-    console.error("Erreur chargement des points :", error);
+  if (pointsError) {
+    console.error("Erreur chargement des points :", pointsError);
     document.getElementById("pointsRemaining").textContent =
       "Points indisponibles";
     return;
@@ -327,16 +328,84 @@ h1 {
 
   document.getElementById("pointsTotal").textContent = totalPoints;
 
+  // 2. Récupérer les privilèges actifs de la famille
+  const { data: privileges, error: privilegeError } = await supabaseClient
+    .from("privileges")
+    .select("id, title, points_required")
+    .eq("family_id", currentMember.family_id)
+    .eq("active", true);
+
+  if (privilegeError) {
+    console.error("Erreur chargement des privilèges :", privilegeError);
+    document.getElementById("pointsRemaining").textContent =
+      "Récompenses indisponibles";
+    return;
+  }
+
+  // 3. Récupérer les bénéficiaires
+  const { data: assignments, error: assignmentError } = await supabaseClient
+    .from("privilege_members")
+    .select("privilege_id, user_id")
+    .eq("family_id", currentMember.family_id);
+
+  if (assignmentError) {
+    console.error("Erreur chargement des bénéficiaires :", assignmentError);
+    return;
+  }
+
+  // 4. Ne garder que les privilèges accessibles à ce membre
+  const eligiblePrivileges = (privileges || []).filter(privilege => {
+    const assigned = (assignments || []).some(
+      assignment =>
+        assignment.privilege_id === privilege.id &&
+        assignment.user_id === currentMember.user_id
+    );
+
+    return assigned && Number(privilege.points_required) > totalPoints;
+  });
+
+  // 5. Trouver la prochaine récompense
+  eligiblePrivileges.sort(
+    (a, b) => Number(a.points_required) - Number(b.points_required)
+  );
+
+  const next = eligiblePrivileges[0];
+
+  if (!next) {
+    document.getElementById("pointsRemaining").textContent =
+      "Aucune récompense à venir";
+    document.getElementById("pointsProgressText").textContent =
+      "Continue à faire grimper ton compteur !";
+    document.getElementById("nextReward").textContent =
+      "🎉 Tous les privilèges accessibles sont débloqués !";
+    document.getElementById("pointsCircle").style.background =
+      "conic-gradient(#426b50 100%, #e3f0e5 0)";
+    return;
+  }
+
+  const remaining = Number(next.points_required) - totalPoints;
+  const previous = eligiblePrivileges
+    .filter(p => Number(p.points_required) < Number(next.points_required))
+    .reduce((max, p) => Math.max(max, Number(p.points_required)), 0);
+
+  const progress = Math.min(
+    100,
+    Math.max(0, ((totalPoints - previous) /
+      (Number(next.points_required) - previous)) * 100)
+  );
+
   document.getElementById("pointsRemaining").textContent =
-    "Tes points s'accumulent !";
+    "Plus que " + remaining + " points";
 
   document.getElementById("pointsProgressText").textContent =
-    "Continue tes missions pour débloquer des récompenses.";
+    "pour débloquer ta prochaine récompense";
 
   document.getElementById("nextReward").textContent =
-    "🎁 Prochaine récompense à découvrir";
-}
+    "🎁 " + next.title;
 
+  document.getElementById("pointsCircle").style.background =
+    `conic-gradient(#426b50 ${progress}%, #e3f0e5 ${progress}%)`;
+}
     async function loadSharedMenu() {
       const host = document.getElementById("sharedMenu");
 
