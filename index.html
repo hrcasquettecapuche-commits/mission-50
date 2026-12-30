@@ -1538,7 +1538,7 @@ async function logoutMission50() {
 let currentMenuPage = "today";
 
 function updateActiveMenu(activePage) {
-  currentMenuPage = activePage;
+window.currentMenuPage = activePage;
 
   const member = window.currentMember;
   if (!member) return;
