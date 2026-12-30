@@ -477,10 +477,10 @@ function isDue(m) {
 
   return ["daily", "weekly", "once"].includes(m.repeat);
 }
-  function doneKey(m) {
+ function doneKey(m) {
   const today = todayKey();
 
-  if (m.missionMode === "individual") {
+  if (m.missionMode === "individual" || m.missionMode === "multiple") {
     return today + "_" + m.id + "_" + window.currentMember.user_id;
   }
 
@@ -508,10 +508,29 @@ if (score >= data.goal) {
   score >= data.goal
     ? "Bravo ! Tu as dépassé ton objectif de " + (score - data.goal) + " points !"
     : (data.goal - score) + " points restants";
-  const visibleMissions = data.missions.filter(m =>
-    m.missionMode !== "individual" ||
-    (m.assignedMembers || []).includes(window.currentMember.user_id)
-  );
+  const visibleMissions = data.missions.filter(m => {
+  // Les missions individuelles restent réservées aux membres désignés.
+  if (
+    m.missionMode === "individual" &&
+    !(m.assignedMembers || []).includes(window.currentMember.user_id)
+  ) {
+    return false;
+  }
+
+  // Les missions à plusieurs disparaissent lorsque le nombre requis est atteint.
+  if (m.missionMode === "multiple") {
+    const validations = (data.todayCompletions || [])
+      .filter(c => c.mission.id === m.id);
+
+    const nombreDePersonnes = new Set(
+      validations.map(c => c.userId)
+    ).size;
+
+    return nombreDePersonnes < (m.requiredValidations || 2);
+  }
+
+  return true;
+});
 
   let list = visibleMissions.filter(isDue);
 
@@ -546,7 +565,7 @@ const categories = window.MISSION_THEMES;
           <div class="mission">
             <div>
               <strong>
-  ${m.missionMode === "collective" ? "⚡" : "👤"}
+ ${m.missionMode === "collective" ? "⚡" : m.missionMode === "multiple" ? "🤝" : "👤"}
   ${escapeHTML(m.name)}
 </strong>
               <div class="small">
@@ -1299,9 +1318,9 @@ async function loadCompletions() {
 
     if (row.completed_on === todayKey()) {
      
-      const key = mission.missionMode === "individual"
-        ? todayKey() + "_" + row.mission_id + "_" + row.user_id
-        : todayKey() + "_" + row.mission_id;
+      const key = (mission.missionMode === "individual" || mission.missionMode === "multiple")
+  ? todayKey() + "_" + row.mission_id + "_" + row.user_id
+  : todayKey() + "_" + row.mission_id;
 
       data.done[key] = true;
      data.completionOwners[key] = row.user_id;
