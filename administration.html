@@ -285,16 +285,16 @@ async function loadAdminMissions() {
     return `
       <div style="margin-top:24px;">
 
-        <h3 style="
+                <h3 style="
           margin:0 0 8px;
           padding:12px 16px;
           border-radius:10px;
-          background:#244b35;
-          color:white;
+          background:${theme.color};
+          color:#555;
           font-size:19px;
           font-weight:700;
         ">
-          ${escapeHTML(category)}
+          ${theme.icon} ${escapeHTML(theme.name)}
         </h3>
 
         ${missions.map(m => {
