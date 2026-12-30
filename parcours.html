@@ -363,10 +363,17 @@ h1 {
     .select("privilege_id, user_id")
     .eq("family_id", currentMember.family_id);
 
-  if (assignmentError) {
-    console.error("Erreur chargement des bénéficiaires :", assignmentError);
-    return;
-  }
+if (assignmentError) {
+  console.error("Erreur chargement des bénéficiaires :", assignmentError);
+
+  document.getElementById("pointsRemaining").textContent =
+    "Erreur de chargement";
+
+  document.getElementById("nextReward").textContent =
+    assignmentError.message;
+
+  return;
+}
 
   // 4. Ne garder que les privilèges accessibles à ce membre
   const eligiblePrivileges = (privileges || []).filter(privilege => {
