@@ -1103,7 +1103,7 @@ async function saveMissionEdits() {
   ["home","missions","history","timer","adminMissions","missionEditor"].forEach(x => {
     document.getElementById(x).classList.toggle("hidden", x !== p);
   });
-  syncSharedMenu(p);
+updateActiveMenu(p);
   if (p === "adminMissions") {
     renderAdminMissions();
   }
@@ -1451,9 +1451,8 @@ function startRealtimeScores() {
 
  window.currentMember = member;
 
-if (typeof syncSharedMenu === "function") {
-  syncSharedMenu("today");
-}
+updateActiveMenu("today");
+    
     document.getElementById("createMissionButton").classList.toggle("hidden", member.role !== "admin");
     // Le menu partagé gère maintenant l'affichage des boutons administrateur.
 await loadMissions();
@@ -1488,9 +1487,7 @@ document.getElementById("loginScreen").style.display = "none";
   }
 window.currentMember = member;
 
-if (typeof syncSharedMenu === "function") {
-  syncSharedMenu("today");
-}
+updateActiveMenu("today");
 
   document.getElementById("createMissionButton")
     .classList.toggle("hidden", member.role !== "admin");
@@ -1538,7 +1535,11 @@ async function logoutMission50() {
   window.addEventListener("load", restoreSession);
 </script>
  <script>
-function syncSharedMenu(activePage) {
+let currentMenuPage = "today";
+
+function updateActiveMenu(activePage) {
+  currentMenuPage = activePage;
+
   const member = window.currentMember;
   if (!member) return;
 
@@ -1575,9 +1576,9 @@ fetch("menu.html")
     document.getElementById("sharedMenu").innerHTML = html;
 
     afficherDateMenu();
-    syncSharedMenu("today");
+    updateActiveMenu(currentMenuPage);
   });
-  
-</script>
+ 
+ </script>
 </body>
 </html>
