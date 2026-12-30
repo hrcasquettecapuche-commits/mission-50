@@ -1364,8 +1364,9 @@ console.log("Propriétaire :", mission.name, row.user_id);
     return;
   }
 
-  data.missions = rows.map(row => ({
-    console.log("MISSIONS REÇUES DE SUPABASE :", rows);
+  console.log("MISSIONS REÇUES DE SUPABASE :", rows);
+
+data.missions = rows.map(row => ({
     id: row.id,
     name: row.title,
     points: row.points,
