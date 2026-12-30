@@ -1535,8 +1535,8 @@ async function logoutMission50() {
   window.addEventListener("load", restoreSession);
 </script>
  <script>
-let currentMenuPage = "today";
-
+window.currentMenuPage = "today";
+   
 function updateActiveMenu(activePage) {
 window.currentMenuPage = activePage;
 
@@ -1576,7 +1576,7 @@ fetch("menu.html")
     document.getElementById("sharedMenu").innerHTML = html;
 
     afficherDateMenu();
-    updateActiveMenu(currentMenuPage);
+    updateActiveMenu(window.currentMenuPage);
   });
  
  </script>
