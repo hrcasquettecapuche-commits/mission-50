@@ -236,6 +236,11 @@ function showAdminSection(section) {
 }
 
 function buildMissionEditorChoices() {
+    const categorySelect = document.getElementById("editCategory");
+
+  categorySelect.innerHTML = window.MISSION_THEMES.map(theme =>
+    `<option value="${theme.name}">${theme.icon} ${theme.name}</option>`
+  ).join("");
   const membersBox = document.getElementById("editIndividualMembers");
   membersBox.innerHTML = familyMembers.map(person =>
     `<label class="checkline"><input type="checkbox" class="editMissionMember" value="${escapeHTML(person.user_id)}"> ${escapeHTML(person.display_name)}</label>`
