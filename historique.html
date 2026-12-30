@@ -551,8 +551,19 @@ function syncSharedMenu(activePage) {
     button.classList.toggle("visible", member.role === "admin");
   });
 
-  document.getElementById("navToday")?.classList.toggle("active", activePage === "today");
-  document.getElementById("navHistory")?.classList.toggle("active", activePage === "history");
+  const activeButtons = {
+    history: "navHistory"
+  };
+
+  document.querySelectorAll(".main-nav button").forEach(button => {
+    button.classList.remove("active");
+  });
+
+  const activeButton = document.getElementById(activeButtons[activePage]);
+
+  if (activeButton) {
+    activeButton.classList.add("active");
+  }
 }
 
 fetch("menu.html")
