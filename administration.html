@@ -91,9 +91,17 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
             <div id="editIndividualMembers"></div>
           </div>
           <label for="editCategory">Thème de la mission</label>
-          <select id="editCategory">
-            <option value="Cuisine">🍳 Cuisine</option><option value="Chambre">🛏️ Chambre</option><option value="Salon">🛋️ Salon</option><option value="Salle de bain">🚿 Salle de bain</option><option value="Linge">🧺 Linge</option><option value="Autres">🧹 Autres</option>
-          </select>
+<select id="editCategory">
+  <option value="Cuisine">🍳 Cuisine</option>
+  <option value="Chambre">🛏️ Chambre</option>
+  <option value="Salon">🛋️ Salon</option>
+  <option value="Salle de bain">🚿 Salle de bain</option>
+  <option value="Linge">🧺 Linge</option>
+  <option value="Animaux">🐾 Animaux</option>
+  <option value="Poubelles">🗑️ Poubelles</option>
+  <option value="Balai">🧹 Balai</option>
+  <option value="Autres">Autres</option>
+</select>
           <label for="editCooldown">Délai avant de refaire cette mission</label>
           <select id="editCooldown">
             <option value="0">Dès le lendemain</option><option value="2">Après 2 jours</option><option value="3">Après 3 jours</option><option value="4">Après 4 jours</option><option value="7">Après 7 jours</option><option value="14">Après 14 jours</option><option value="30">Après 30 jours</option>
