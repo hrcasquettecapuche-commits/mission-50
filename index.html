@@ -161,7 +161,8 @@ h2{font-size:21px}
     <h2>Mes missions</h2>
     <div class="small" style="margin:8px 0 16px;line-height:1.8;">
   ⚡ Le premier qui valide gagne les points !<br>
-  👤 Ta mission, tes points !
+  👤 Ta mission, tes points !<br>
+  🤝 Chacun valide à son tour et gagne ses points.
 </div>
     <div id="missionList"></div>
     <button id="createMissionButton" class="primary hidden" onclick="showPage('missions')">+ Créer une mission</button>
@@ -460,7 +461,8 @@ function isDue(m) {
   if (m.repeat === "once" && m.date !== date) return false;
   if (m.repeat === "weekly" && !(m.days || []).includes(day)) return false;
 
-  const completionKey = m.missionMode === "individual"
+ const completionKey =
+  (m.missionMode === "individual" || m.missionMode === "multiple")
     ? m.id + "_" + window.currentMember.user_id
     : m.id;
 
@@ -758,8 +760,8 @@ function toggleAllMembers() {
   const cooldown = Number(document.getElementById("newCooldown").value);
   const repeat = document.getElementById("newRepeat").value;
   const missionMode = document.getElementById("newMissionMode").value;
-    const requiredValidations = missionMode === "multiple"
-  ? Math.max(2, Number(document.getElementById("newRequiredValidations").value) || 2)
+   const requiredValidations = missionMode === "multiple"
+  ? Math.min(5, Math.max(2, Number(document.getElementById("newRequiredValidations").value) || 2))
   : 2;
 
   if (!name || points < 1) {
