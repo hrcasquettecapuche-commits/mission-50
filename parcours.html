@@ -401,6 +401,37 @@ h1 {
 
   document.getElementById("currentStreak").textContent =
     streak + " jour" + (streak > 1 ? "s" : "") + " consécutif" + (streak > 1 ? "s" : "");
+      // Calcul du prochain palier de régularité
+const milestones = [7, 14, 30, 60, 100];
+
+const nextMilestone = milestones.find(p => streak < p);
+
+const progressFill = document.getElementById("streakProgressFill");
+const nextText = document.getElementById("streakNext");
+
+if (nextMilestone) {
+  const previousMilestone = [...milestones]
+    .reverse()
+    .find(p => p < nextMilestone) || 0;
+
+  const progress = (
+    (streak - previousMilestone) /
+    (nextMilestone - previousMilestone)
+  ) * 100;
+
+  progressFill.style.width = progress + "%";
+
+  const remaining = nextMilestone - streak;
+
+  nextText.textContent =
+    "Encore " + remaining + " jour" +
+    (remaining > 1 ? "s" : "") +
+    " avant le palier des " + nextMilestone + " jours !";
+
+} else {
+  progressFill.style.width = "100%";
+  nextText.textContent = "🏆 Bravo ! Tu as atteint le palier des 100 jours !";
+}
 
   document.getElementById("streakMessage").textContent =
     streak === 1 && totals[key(yesterday)] < 50
