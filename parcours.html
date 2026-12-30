@@ -500,61 +500,113 @@ if (assignmentError) {
     assignmentError.message;
 
   return;
-}
-
-  // 4. Ne garder que les privilèges accessibles à ce membre
-  const eligiblePrivileges = (privileges || []).filter(privilege => {
-    const assigned = (assignments || []).some(
+}  // 4. Ne garder que les privilèges accessibles à ce membre
+  const memberPrivileges = (privileges || []).filter(privilege =>
+    (assignments || []).some(
       assignment =>
         assignment.privilege_id === privilege.id &&
         assignment.user_id === currentMember.user_id
-    );
-
-    return assigned && Number(privilege.points_required) > totalPoints;
-  });
-
-  // 5. Trouver la prochaine récompense
-  eligiblePrivileges.sort(
-    (a, b) => Number(a.points_required) - Number(b.points_required)
+    )
   );
 
-  const next = eligiblePrivileges[0];
+  // 5. Récupérer les privilèges déjà débloqués
+  const { data: unlocks, error: unlockError } = await supabaseClient
+    .from("privilege_unlocks")
+    .select("privilege_id")
+    .eq("family_id", currentMember.family_id)
+    .eq("user_id", currentMember.user_id);
 
-  if (!next) {
+  if (unlockError) {
+    console.error("Erreur chargement des déblocages :", unlockError);
     document.getElementById("pointsRemaining").textContent =
-      "Aucune récompense à venir";
-    document.getElementById("pointsProgressText").textContent =
-      "Continue à faire grimper ton compteur !";
-    document.getElementById("nextReward").textContent =
-      "🎉 Tous les privilèges accessibles sont débloqués !";
-    document.getElementById("pointsCircle").style.background =
-      "conic-gradient(#426b50 100%, #e3f0e5 0)";
+      "Déblocages indisponibles";
     return;
   }
 
-  const remaining = Number(next.points_required) - totalPoints;
-  const previous = eligiblePrivileges
-    .filter(p => Number(p.points_required) < Number(next.points_required))
-    .reduce((max, p) => Math.max(max, Number(p.points_required)), 0);
-
-  const progress = Math.min(
-    100,
-    Math.max(0, ((totalPoints - previous) /
-      (Number(next.points_required) - previous)) * 100)
+  const unlockedIds = new Set(
+    (unlocks || []).map(unlock => unlock.privilege_id)
   );
 
-  document.getElementById("pointsRemaining").textContent =
-    "Plus que " + remaining + " points";
+  // 6. Séparer les récompenses débloquées et celles à venir
+  const unlockedPrivileges = memberPrivileges
+    .filter(privilege => unlockedIds.has(privilege.id))
+    .sort((a, b) =>
+      Number(b.points_required) - Number(a.points_required)
+    );
 
-  document.getElementById("pointsProgressText").textContent =
-    "pour débloquer ta prochaine récompense";
+  const lockedPrivileges = memberPrivileges
+    .filter(privilege => !unlockedIds.has(privilege.id))
+    .sort((a, b) =>
+      Number(a.points_required) - Number(b.points_required)
+    );
 
-  document.getElementById("nextReward").textContent =
-    "🎁 " + next.title;
+  const lastUnlocked = unlockedPrivileges[0];
+  const next = lockedPrivileges[0];
 
-  document.getElementById("pointsCircle").style.background =
-    `conic-gradient(#426b50 ${progress}%, #e3f0e5 ${progress}%)`;
-}
+  // 7. Afficher la récompense débloquée et la suivante
+  const rewardDisplay = document.getElementById("nextReward");
+
+  let rewardHTML = "";
+
+  if (lastUnlocked) {
+    rewardHTML += `
+      <div>🔓 ${lastUnlocked.title}</div>
+      <div style="font-size:12px; color:#426b50; margin-top:4px;">
+        Privilège débloqué !
+      </div>
+    `;
+  }
+
+  if (next) {
+    rewardHTML += `
+      <div style="margin-top:10px;">
+        🔒 ${next.title}
+      </div>
+    `;
+
+    const remaining = Math.max(
+      0,
+      Number(next.points_required) - totalPoints
+    );
+
+    const previous = lastUnlocked
+      ? Number(lastUnlocked.points_required)
+      : 0;
+
+    const progress = Math.min(
+      100,
+      Math.max(
+        0,
+        ((totalPoints - previous) /
+          (Number(next.points_required) - previous)) * 100
+      )
+    );
+
+    document.getElementById("pointsRemaining").textContent =
+      "Plus que " + remaining + " points";
+
+    document.getElementById("pointsProgressText").textContent =
+      "pour débloquer ta prochaine récompense";
+
+    document.getElementById("pointsCircle").style.background =
+      `conic-gradient(#426b50 ${progress}%, #e3f0e5 ${progress}%)`;
+
+  } else {
+    rewardHTML += `
+      <div style="margin-top:10px;">À venir</div>
+    `;
+
+    document.getElementById("pointsRemaining").textContent =
+      "Bravo pour ton parcours !";
+
+    document.getElementById("pointsProgressText").textContent =
+      "De nouvelles récompenses arriveront bientôt.";
+
+    document.getElementById("pointsCircle").style.background =
+      "conic-gradient(#426b50 100%, #e3f0e5 0)";
+  }
+
+  rewardDisplay.innerHTML = rewardHTML;
     async function loadSharedMenu() {
       const host = document.getElementById("sharedMenu");
 
