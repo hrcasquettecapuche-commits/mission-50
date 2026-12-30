@@ -248,6 +248,7 @@ function buildMissionEditorChoices() {
 }
 
 
+
 async function loadAdminMissions() {
   const list = document.getElementById("adminMissionList");
 
@@ -289,34 +290,80 @@ async function loadAdminMissions() {
     if (!missions.length) return "";
 
     return `
-      <div style="margin-top:20px;">
+      <div style="margin-top:24px;">
+
         <h3 style="
           margin:0 0 8px;
-          padding-bottom:7px;
-          border-bottom:2px solid #dce4d8;
-          font-size:17px;
-          color:#315b42;
+          padding:12px 16px;
+          border-radius:10px;
+          background:#244b35;
+          color:white;
+          font-size:19px;
+          font-weight:700;
         ">
           ${escapeHTML(category)}
         </h3>
 
-        ${missions.map(m => `
-          <div class="mission-row">
-            <strong>${escapeHTML(m.title)}</strong>
-            <div class="muted">
-              ${m.points} points · ${m.mission_type === "timer" ? "Avec chronomètre" : "À cocher"}
+        ${missions.map(m => {
+          const individual = m.mission_mode === "individual";
+          const assigned = m.assigned_members || [];
+
+          const allAssigned =
+            familyMembers.length > 0 &&
+            familyMembers.every(person =>
+              assigned.includes(person.user_id)
+            );
+
+          const recipients = allAssigned
+            ? "Toute la famille"
+            : assigned.map(id =>
+                familyMembers.find(person =>
+                  person.user_id === id
+                )?.display_name || "Membre inconnu"
+              ).join(", ");
+
+          return `
+            <div class="mission-row">
+
+              <strong>
+                ${individual ? "👤" : "⚡"}
+                ${escapeHTML(m.title)}
+              </strong>
+
+              ${individual ? `
+                <div style="
+                  font-size:12px;
+                  color:#7b897d;
+                  margin-top:4px;
+                ">
+                  Pour : ${escapeHTML(recipients)}
+                </div>
+              ` : ""}
+
+              <div class="muted">
+                ${m.points} points ·
+                ${m.mission_type === "timer"
+                  ? "Avec chronomètre"
+                  : "À cocher"}
+              </div>
+
+              <div class="mission-actions">
+                <button onclick="openAdminMissionEditor('${m.id}')">
+                  ✏️ Modifier
+                </button>
+                <button class="danger" onclick="deleteAdminMission('${m.id}')">
+                  🗑 Supprimer
+                </button>
+              </div>
+
             </div>
-            <div class="mission-actions">
-              <button onclick="openAdminMissionEditor('${m.id}')">✏️ Modifier</button>
-              <button class="danger" onclick="deleteAdminMission('${m.id}')">🗑 Supprimer</button>
-            </div>
-          </div>
-        `).join("")}
+          `;
+        }).join("")}
+
       </div>
     `;
   }).join("");
 }
-
 function openAdminMissionEditor(id) {
   const m = adminMissions.find(item => item.id === id);
   if (!m) return;
