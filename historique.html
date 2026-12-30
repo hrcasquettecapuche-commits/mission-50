@@ -376,9 +376,7 @@ async function verifierSessionHistorique() {
 currentMember = member;
 window.currentMember = member;
 
-if (typeof syncSharedMenu === "function") {
-  syncSharedMenu("history");
-}
+syncHistoryMenu("history");
 
 
   const { data: members, error: membersError } = await supabaseClient
@@ -538,7 +536,7 @@ async function logoutHistorique() {
 
 verifierSessionHistorique();
 
-function syncSharedMenu(activePage) {
+function syncHistoryMenu(activePage) {
   const member = window.currentMember;
   if (!member) return;
 
@@ -573,7 +571,7 @@ fetch("menu.html")
 
    afficherDateMenu();
 
-    syncSharedMenu("history");
+   syncHistoryMenu("history");
   });
 </script>
 
