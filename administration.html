@@ -325,7 +325,7 @@ async function loadAdminMissions() {
             <div class="mission-row">
 
               <strong>
-                ${individual ? "👤" : "⚡"}
+                ${m.mission_mode === "multiple" ? "🤝" : individual ? "👤" : "⚡"}
                 ${escapeHTML(m.title)}
               </strong>
 
@@ -426,12 +426,17 @@ async function saveMissionEdits() {
   const repeat = document.getElementById("editRepeat").value;
   const date = document.getElementById("editDate").value;
   const missionMode = document.getElementById("editMissionMode").value;
+const requiredValidations = Number(document.getElementById("editRequiredValidations").value);
   const all = document.getElementById("editAssignAllMembers").checked;
   const assignedMembers = missionMode === "individual" ? (all ? familyMembers.map(x => x.user_id) : [...document.querySelectorAll(".editMissionMember:checked")].map(x => x.value)) : [];
   const weekdays = [...document.querySelectorAll("#editDays input:checked")].map(x => Number(x.value));
   if (!title || !Number.isInteger(points) || points <= 0) { document.getElementById("missionMessage").textContent = "Vérifie le titre et le nombre de points."; return; }
   if (type === "timer" && (!Number.isInteger(duration) || duration <= 0)) { document.getElementById("missionMessage").textContent = "Indique une durée valide."; return; }
   if (missionMode === "individual" && !assignedMembers.length) { document.getElementById("missionMessage").textContent = "Choisis au moins un membre."; return; }
+  if (missionMode === "multiple" && (!Number.isInteger(requiredValidations) || requiredValidations < 1)) {
+  document.getElementById("missionMessage").textContent = "Indique un nombre de validations entier supérieur à zéro.";
+  return;
+}
   if (repeat === "weekly" && !weekdays.length) { document.getElementById("missionMessage").textContent = "Choisis au moins un jour."; return; }
   if (repeat === "once" && !date) { document.getElementById("missionMessage").textContent = "Choisis une date."; return; }
   const { error } = await supabaseClient.from("missions").update({
@@ -441,7 +446,9 @@ async function saveMissionEdits() {
     recurrence: repeat === "once" ? "date" : repeat,
     weekdays: repeat === "weekly" ? weekdays : [],
     scheduled_date: repeat === "once" ? date : null,
-    mission_mode: missionMode, assigned_members: assignedMembers
+    mission_mode: missionMode,
+assigned_members: assignedMembers,
+required_validations: missionMode === "multiple" ? requiredValidations : 2
   }).eq("id", editingMissionId).eq("family_id", currentMember.family_id);
   if (error) { document.getElementById("missionMessage").textContent = "Erreur : " + error.message; return; }
   document.getElementById("missionMessage").textContent = "Mission modifiée !";
