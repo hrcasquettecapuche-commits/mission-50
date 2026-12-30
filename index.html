@@ -1062,7 +1062,13 @@ async function saveMissionEdits() {
   const duration = Number(document.getElementById("editDuration").value);
   const repeat = document.getElementById("editRepeat").value;
   const date = document.getElementById("editDate").value;
-  const missionMode = document.getElementById("editMissionMode").value;
+  const modeSelectionne = document.getElementById("editMissionMode").value;
+
+const missionMode = ["collective", "individual", "multiple"].includes(modeSelectionne)
+  ? modeSelectionne
+  : "collective";
+
+document.getElementById("editMissionMode").value = missionMode;
 
 const requiredValidations = missionMode === "multiple"
   ? Math.min(5, Math.max(2, Number(document.getElementById("editRequiredValidations").value) || 2))
