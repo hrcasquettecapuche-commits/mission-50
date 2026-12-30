@@ -16,7 +16,11 @@ async function syncSharedMenu() {
   afficherDateMenu();
 
   const nameElement = document.getElementById("connectedName");
-  if (!nameElement) return;
+
+if (!nameElement) {
+  console.log("Menu pas encore chargé : nouvelle synchronisation nécessaire.");
+  return;
+}
 
   try {
     const { data: { user }, error } =
