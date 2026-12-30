@@ -9,6 +9,7 @@
   <link rel="apple-touch-icon" href="mission50.png">
   <title>Administration – MISSION 50</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="themes.js"></script>
   <script>
     const SUPABASE_URL = "https://zbnaslwgfsbcwubbwbcj.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpibmFzbHdnZnNiY3d1YmJ3YmNqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMTIzMTgsImV4cCI6MjExMzg4ODMxOH0.Ss0D3Fm3AAyBSF9QmVrx2UnLahzY446YS9UkoJnbHoA";
@@ -91,17 +92,7 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
             <div id="editIndividualMembers"></div>
           </div>
           <label for="editCategory">Thème de la mission</label>
-<select id="editCategory">
-  <option value="Cuisine">🍳 Cuisine</option>
-  <option value="Chambre">🛏️ Chambre</option>
-  <option value="Salon">🛋️ Salon</option>
-  <option value="Salle de bain">🚿 Salle de bain</option>
-  <option value="Linge">🧺 Linge</option>
-  <option value="Animaux">🐾 Animaux</option>
-  <option value="Poubelles">🗑️ Poubelles</option>
-  <option value="Balai">🧹 Balai</option>
-  <option value="Autres">Autres</option>
-</select>
+<select id="editCategory"></select>
           <label for="editCooldown">Délai avant de refaire cette mission</label>
           <select id="editCooldown">
             <option value="0">Dès le lendemain</option><option value="2">Après 2 jours</option><option value="3">Après 3 jours</option><option value="4">Après 4 jours</option><option value="7">Après 7 jours</option><option value="14">Après 14 jours</option><option value="30">Après 30 jours</option>
