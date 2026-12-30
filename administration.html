@@ -88,6 +88,11 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   <option value="individual">👤 Individuelle – chacun gagne ses points</option>
   <option value="multiple">🤝 À plusieurs – plusieurs validations nécessaires</option>
 </select>
+          <div id="editRequiredValidationsBox" class="hidden">
+  <label for="editRequiredValidations">Nombre de validations nécessaires</label>
+  <input id="editRequiredValidations" type="number" min="1" step="1" value="2">
+  <p class="muted">La mission disparaîtra pour tout le monde lorsque ce nombre sera atteint.</p>
+</div>
           <div id="editMissionRecipientsBox" class="hidden">
             <label class="checkline"><input type="checkbox" id="editAssignAllMembers" onchange="toggleEditAllMembers()"> Toute la famille</label>
             <div id="editIndividualMembers"></div>
@@ -390,7 +395,13 @@ function closeMissionEditor() {
   document.getElementById("missionEditorCard").classList.add("hidden");
 }
 function toggleEditMissionRecipients() {
-  document.getElementById("editMissionRecipientsBox").classList.toggle("hidden", document.getElementById("editMissionMode").value !== "individual");
+  const mode = document.getElementById("editMissionMode").value;
+
+  document.getElementById("editMissionRecipientsBox")
+    .classList.toggle("hidden", mode !== "individual");
+
+  document.getElementById("editRequiredValidationsBox")
+    .classList.toggle("hidden", mode !== "multiple");
 }
 function toggleEditAllMembers() {
   const all = document.getElementById("editAssignAllMembers").checked;
