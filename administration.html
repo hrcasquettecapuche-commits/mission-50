@@ -247,23 +247,74 @@ function buildMissionEditorChoices() {
   ).join("");
 }
 
+
 async function loadAdminMissions() {
   const list = document.getElementById("adminMissionList");
-  const { data, error } = await supabaseClient.from("missions")
-    .select("*").eq("family_id", currentMember.family_id)
-    .eq("active", true).order("created_at", { ascending: true });
-  if (error) { list.textContent = "Erreur de chargement : " + error.message; return; }
+
+  const { data, error } = await supabaseClient
+    .from("missions")
+    .select("*")
+    .eq("family_id", currentMember.family_id)
+    .eq("active", true);
+
+  if (error) {
+    list.textContent = "Erreur de chargement : " + error.message;
+    return;
+  }
+
   adminMissions = data || [];
-  if (!adminMissions.length) { list.textContent = "Aucune mission active."; return; }
-  list.innerHTML = adminMissions.map(m => `
-    <div class="mission-row">
-      <strong>${escapeHTML(m.title)}</strong>
-      <div class="muted">${m.points} points · ${m.mission_type === "timer" ? "Avec chronomètre" : "À cocher"}</div>
-      <div class="mission-actions">
-        <button onclick="openAdminMissionEditor('${m.id}')">✏️ Modifier</button>
-        <button class="danger" onclick="deleteAdminMission('${m.id}')">🗑 Supprimer</button>
+
+  if (!adminMissions.length) {
+    list.textContent = "Aucune mission active.";
+    return;
+  }
+
+  const categories = [
+    "Cuisine",
+    "Chambre",
+    "Salon",
+    "Salle de bain",
+    "Linge",
+    "Animaux",
+    "Poubelles",
+    "Balai",
+    "Autres"
+  ];
+
+  list.innerHTML = categories.map(category => {
+    const missions = adminMissions
+      .filter(m => (m.category || "Autres") === category)
+      .sort((a, b) => b.points - a.points);
+
+    if (!missions.length) return "";
+
+    return `
+      <div style="margin-top:20px;">
+        <h3 style="
+          margin:0 0 8px;
+          padding-bottom:7px;
+          border-bottom:2px solid #dce4d8;
+          font-size:17px;
+          color:#315b42;
+        ">
+          ${escapeHTML(category)}
+        </h3>
+
+        ${missions.map(m => `
+          <div class="mission-row">
+            <strong>${escapeHTML(m.title)}</strong>
+            <div class="muted">
+              ${m.points} points · ${m.mission_type === "timer" ? "Avec chronomètre" : "À cocher"}
+            </div>
+            <div class="mission-actions">
+              <button onclick="openAdminMissionEditor('${m.id}')">✏️ Modifier</button>
+              <button class="danger" onclick="deleteAdminMission('${m.id}')">🗑 Supprimer</button>
+            </div>
+          </div>
+        `).join("")}
       </div>
-    </div>`).join("");
+    `;
+  }).join("");
 }
 
 function openAdminMissionEditor(id) {
