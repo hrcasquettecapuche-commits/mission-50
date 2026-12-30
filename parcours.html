@@ -510,11 +510,11 @@ if (assignmentError) {
   );
 
   // 5. Récupérer les privilèges déjà débloqués
-  const { data: unlocks, error: unlockError } = await supabaseClient
-    .from("privilege_unlocks")
-    .select("privilege_id")
-    .eq("family_id", currentMember.family_id)
-    .eq("user_id", currentMember.user_id);
+ const { data: unlocks, error: unlockError } = await supabaseClient
+  .from("privilege_unlocks")
+  .select("privilege_id, obtained_at")
+  .eq("family_id", currentMember.family_id)
+  .eq("user_id", currentMember.user_id);
 
   if (unlockError) {
     console.error("Erreur chargement des déblocages :", unlockError);
