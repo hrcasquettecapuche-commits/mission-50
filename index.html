@@ -390,6 +390,34 @@ h2{font-size:21px}
     </button>
   </div>
 </section>
+  <section id="themesPage" class="hidden">
+
+  <div class="card">
+    <h2>🎨 Explorer les thèmes</h2>
+
+    <p class="small">
+      Choisis un thème pour découvrir les missions correspondantes.
+    </p>
+
+    <!-- Vue générale des thèmes -->
+    <div id="themesOverview"></div>
+
+    <!-- Vue détaillée d'un thème -->
+    <div id="themeDetail" class="hidden">
+
+      <button onclick="backToThemes()">
+        ← Retour aux thèmes
+      </button>
+
+      <h2 id="selectedThemeTitle"></h2>
+
+      <div id="themeMissionsList"></div>
+
+    </div>
+
+  </div>
+
+</section>
   <section id="history" class="hidden">
     <div class="card">
       <h2>Mon historique</h2>
