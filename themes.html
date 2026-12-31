@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#315b42">
+
+  <link rel="icon" type="image/png" href="mission50.png">
+  <link rel="apple-touch-icon" href="mission50.png">
+
+  <title>Thèmes – MISSION 50</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Connexion Supabase -->
+  <script>
+    // Recopie ici le bloc SUPABASE_URL / SUPABASE_KEY
+    // déjà présent dans ton index.html, sans le modifier.
+  </script>
+
+  <link rel="stylesheet" href="commun.css">
+  <link rel="stylesheet" href="menu.css">
+
+  <script src="themes.js"></script>
+  <script src="menu.js" defer></script>
+  <script src="themes-page.js" defer></script>
+</head>
+
+<body>
+
+  <div id="sharedMenu"></div>
+
+  <main>
+
+    <section id="themesOverview">
+      <h2>🎨 Explorer les thèmes</h2>
+      <p class="small">
+        Choisis un thème pour découvrir les missions correspondantes.
+      </p>
+
+      <div id="themesList"></div>
+    </section>
+
+    <section id="themeDetail" class="hidden">
+      <button onclick="backToThemes()">← Retour aux thèmes</button>
+
+      <h2 id="selectedThemeTitle"></h2>
+
+      <div id="themeMissionsList"></div>
+    </section>
+
+  </main>
+
+</body>
+</html>
