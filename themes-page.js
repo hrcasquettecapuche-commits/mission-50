@@ -195,7 +195,8 @@ function estMissionDisponible(mission) {
   return isDue(mission);
 }
 
-// Affichage des thèmesfunction afficherThemes() {
+// Affichage des thèmes
+function afficherThemes() {
   const container = document.getElementById("themesList");
 
   container.innerHTML = window.MISSION_THEMES.map(theme => {
