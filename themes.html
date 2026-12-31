@@ -66,6 +66,34 @@ const supabaseClient = window.supabase.createClient(
       <div id="themeMissionsList"></div>
 
     </section>
+    
+<section id="themeTimer" class="hidden">
+  <button onclick="revenirAuTheme()">← Retour au thème</button>
+
+  <h2 id="themeTimerName"></h2>
+
+  <div id="themeClock" class="theme-clock">00:00</div>
+
+  <button id="themeTimerButton" onclick="demarrerChronometre()">
+    Démarrer
+  </button>
+
+  <button onclick="arreterChronometre()">Arrêter</button>
+</section>
+
+<section id="themeTimerValidation" class="hidden">
+  <h2>⏱️ Temps écoulé !</h2>
+  <p>As-tu réalisé ta mission ?</p>
+
+  <button onclick="confirmerChronometre(true)">
+    ✅ OUI, mission réalisée
+  </button>
+
+  <button onclick="confirmerChronometre(false)">
+    ❌ NON, mission non réalisée
+  </button>
+</section>
+
 
   </main>
 
