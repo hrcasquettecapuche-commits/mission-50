@@ -1,9 +1,10 @@
+```html
 <header class="site-header">
   <div class="header-top">
-   <div class="brand">
-  <h1>🎯 MISSION 50</h1>
-  <div id="currentDate" class="current-date"></div>
-</div>
+    <div class="brand">
+      <h1>🎯 MISSION 50</h1>
+      <div id="currentDate" class="current-date"></div>
+    </div>
 
     <div class="user-area">
       <div class="user-name">
@@ -11,7 +12,7 @@
         <span id="connectedName">Chargement...</span>
       </div>
 
-     <button class="logout-button" onclick="if (typeof logoutMission50 === 'function') logoutMission50(); else if (typeof logoutHistorique === 'function') logoutHistorique();">
+      <button class="logout-button" onclick="if (typeof logoutMission50 === 'function') logoutMission50(); else if (typeof logoutHistorique === 'function') logoutHistorique();">
         ⇥ Déconnexion
       </button>
     </div>
@@ -22,20 +23,25 @@
       Aujourd'hui
     </button>
 
-  <button id="navMissions" class="admin-only" onclick="if (typeof showPage === 'function') showPage('missions'); else window.location.href='index.html?section=missions'">
-    Missions
+    <button id="navMissions" class="admin-only" onclick="if (typeof showPage === 'function') showPage('missions'); else window.location.href='index.html?section=missions'">
+      Missions
+    </button>
+
+    <button id="navThemes" onclick="if (typeof showPage === 'function') showPage('themesPage'); else window.location.href='index.html?section=themesPage'">
+      🎨 Thèmes
     </button>
 
     <button id="navHistory" onclick="window.location.href='historique.html'">
       Historique
     </button>
-    <button id="navParcours" onclick="window.location.href='parcours.html'">
-  🏆 Parcours
-</button>
 
-   <button id="navAdmin" class="admin-only" onclick="window.location.href='administration.html'">
-  Administration
-</button>
+    <button id="navParcours" onclick="window.location.href='parcours.html'">
+      🏆 Parcours
+    </button>
+
+    <button id="navAdmin" class="admin-only" onclick="window.location.href='administration.html'">
+      Administration
+    </button>
   </nav>
-  
 </header>
+```
