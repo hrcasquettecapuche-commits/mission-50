@@ -87,3 +87,47 @@ main {
     padding: 12px 8px;
   }
 }
+
+.theme-mission {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 4px;
+  border-bottom: 1px solid #e1e5d9;
+}
+
+.theme-mission-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.mission-checkbox {
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
+  accent-color: #496e50;
+  cursor: pointer;
+}
+
+.theme-points {
+  color: #496e50;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.theme-completed {
+  margin-top: 28px;
+  padding: 16px;
+  background: #edf5ef;
+  border: 1px solid #d5e5d9;
+  border-radius: 16px;
+}
+
+.theme-clock {
+  font-size: 48px;
+  font-weight: bold;
+  text-align: center;
+  margin: 25px 0;
+}
+
