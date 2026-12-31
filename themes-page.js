@@ -1,4 +1,3 @@
-
 let missionsParTheme = [];
 let completionsDuJour = [];
 let datesDeCompletion = {};
@@ -250,7 +249,32 @@ function afficherMissionsDuTheme() {
     completion => completion.mission.category === themeSelectionne
   );
 
-  let html = `<h3>À faire</h3>`;
+  // Calcul de la progression du thème
+  const totalMissions = missions.length;
+
+  const missionsRealisees = new Set(
+    terminees.map(completion => String(completion.mission.id))
+  ).size;
+
+  const progression = totalMissions > 0
+    ? Math.round((missionsRealisees / totalMissions) * 100)
+    : 0;
+
+  let html = `
+    <div class="theme-progress">
+      <div class="theme-progress-top">
+        <strong>Progression du thème</strong>
+        <span>${missionsRealisees} missions réalisées sur ${totalMissions}</span>
+      </div>
+
+      <div class="theme-progress-track">
+        <div class="theme-progress-fill" style="width: ${progression}%"></div>
+        <span class="theme-progress-percent">${progression} %</span>
+      </div>
+    </div>
+
+    <h3>À faire</h3>
+  `;
 
   if (!disponibles.length) {
     html += "<p>Aucune mission à faire pour le moment.</p>";
