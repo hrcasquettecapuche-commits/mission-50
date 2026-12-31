@@ -1156,18 +1156,29 @@ required_validations: requiredValidations
 
   alert("Mission modifiée !");
 }
-  function showPage(p){
- 
-
-  ["home","missions","history","timer","adminMissions","missionEditor"].forEach(x => {
-    document.getElementById(x).classList.toggle("hidden", x !== p);
+ function showPage(p) {
+  [
+    "home",
+    "missions",
+    "history",
+    "timer",
+    "adminMissions",
+    "missionEditor",
+    "themesPage"
+  ].forEach(x => {
+    const section = document.getElementById(x);
+    if (section) {
+      section.classList.toggle("hidden", x !== p);
+    }
   });
-updateActiveMenu(p);
+
+  updateActiveMenu(p);
+
   if (p === "adminMissions") {
     renderAdminMissions();
   }
 }
-  function openRequestedSection() {
+ function openRequestedSection() {
   const section = new URLSearchParams(window.location.search).get("section");
 
   if (section === "missions") {
@@ -1176,6 +1187,10 @@ updateActiveMenu(p);
 
   if (section === "adminMissions") {
     showPage("adminMissions");
+  }
+
+  if (section === "themesPage") {
+    showPage("themesPage");
   }
 }
 function openTimer(id){
