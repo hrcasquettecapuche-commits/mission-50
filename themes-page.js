@@ -236,6 +236,7 @@ function ouvrirTheme(nom) {
   afficherMissionsDuTheme();
 }
 
+// Affichage des missions du thème sélectionné
 function afficherMissionsDuTheme() {
   const container = document.getElementById("themeMissionsList");
 
@@ -256,6 +257,7 @@ function afficherMissionsDuTheme() {
   } else {
     html += disponibles.map(mission => `
       <div class="theme-mission">
+
         <div class="theme-mission-info">
           <strong>
             ${mission.missionMode === "collective" ? "⚡" :
@@ -266,7 +268,7 @@ function afficherMissionsDuTheme() {
           <div class="small">
             ${mission.type === "timer"
               ? `⏱️ ${mission.duration} min · Chronométrée`
-              : "☑️ À cocher"}
+              : "À cocher"}
           </div>
         </div>
 
@@ -281,6 +283,7 @@ function afficherMissionsDuTheme() {
               onchange="validerMission('${mission.id}', this)"
             >`
         }
+
       </div>
     `).join("");
   }
@@ -313,7 +316,7 @@ function afficherMissionsDuTheme() {
   container.innerHTML = html;
 }
 
-// Validation : même fonction Supabase que sur l'accueil
+// Validation d'une mission
 async function validerMission(id, checkbox) {
   const mission = missionsParTheme.find(
     m => String(m.id) === String(id)
