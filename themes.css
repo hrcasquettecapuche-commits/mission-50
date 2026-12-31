@@ -173,3 +173,22 @@ main {
     padding: 12px 8px;
   }
 }
+/* Barre de progression sur les vignettes des thèmes */
+.theme-card-progress {
+  display: block;
+  width: 85%;
+  height: 8px;
+  margin-top: 12px;
+  background: rgba(38, 58, 46, 0.18);
+  border-radius: 20px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.theme-card-progress-fill {
+  display: block;
+  height: 100%;
+  background: #496e50;
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
