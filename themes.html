@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -14,13 +15,24 @@
 
   <!-- Connexion Supabase -->
   <script>
-    // Recopie ici le bloc SUPABASE_URL / SUPABASE_KEY
-    // déjà présent dans ton index.html, sans le modifier.
+    const SUPABASE_URL = "https://zbnaslwgfsbcwubbwbcj.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_zOT3Ksgaq6y15mkqrjVOOg_Hlr14C1";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
   </script>
 
   <link rel="stylesheet" href="commun.css">
   <link rel="stylesheet" href="menu.css">
   <link rel="stylesheet" href="themes.css">
+
+  <style>
+    .hidden {
+      display: none !important;
+    }
+  </style>
 
   <script src="themes.js"></script>
   <script src="menu.js" defer></script>
@@ -35,6 +47,7 @@
 
     <section id="themesOverview">
       <h2>🎨 Explorer les thèmes</h2>
+
       <p class="small">
         Choisis un thème pour découvrir les missions correspondantes.
       </p>
@@ -43,11 +56,15 @@
     </section>
 
     <section id="themeDetail" class="hidden">
-      <button onclick="backToThemes()">← Retour aux thèmes</button>
+
+      <button onclick="backToThemes()">
+        ← Retour aux thèmes
+      </button>
 
       <h2 id="selectedThemeTitle"></h2>
 
       <div id="themeMissionsList"></div>
+
     </section>
 
   </main>
