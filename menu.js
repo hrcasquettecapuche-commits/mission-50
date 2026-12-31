@@ -12,15 +12,43 @@ function afficherDateMenu() {
   }
 }
 
+// Charger le menu partagé dans la page
+async function chargerMenu() {
+  const container = document.getElementById("sharedMenu");
+
+  if (!container) {
+    console.error("Emplacement sharedMenu introuvable.");
+    return;
+  }
+
+  try {
+    const response = await fetch("menu.html");
+
+    if (!response.ok) {
+      throw new Error("Impossible de charger menu.html : " + response.status);
+    }
+
+    container.innerHTML = await response.text();
+
+    afficherDateMenu();
+
+    await syncSharedMenu();
+
+  } catch (error) {
+    console.error("Erreur de chargement du menu :", error);
+  }
+}
+
+// Synchroniser le menu avec le membre connecté
 async function syncSharedMenu() {
   afficherDateMenu();
 
   const nameElement = document.getElementById("connectedName");
 
-if (!nameElement) {
-  console.log("Menu pas encore chargé : nouvelle synchronisation nécessaire.");
-  return;
-}
+  if (!nameElement) {
+    console.log("Élément connectedName introuvable.");
+    return;
+  }
 
   try {
     const { data: { user }, error } =
@@ -39,22 +67,24 @@ if (!nameElement) {
         .single();
 
     if (memberError || !member) {
+      console.error("Erreur profil familial :", memberError);
       nameElement.textContent = "Membre introuvable";
       return;
     }
 
     window.currentMember = member;
+
     nameElement.textContent = member.display_name;
 
-  document.querySelectorAll(".admin-only").forEach(button => {
-  button.classList.toggle("visible", member.role === "admin");
-});
+    // Afficher les boutons réservés à l'administratrice
+    document.querySelectorAll(".admin-only").forEach(button => {
+      button.classList.toggle("visible", member.role === "admin");
+    });
 
-if (typeof updateActiveMenu === "function") {
-  updateActiveMenu(window.currentMenuPage || "today");
-} else if (typeof window.syncSharedMenu === "function") {
-  window.syncSharedMenu(window.currentMenuPage || "history");
-}
+    // Mettre en évidence la page actuelle
+    if (typeof updateActiveMenu === "function") {
+      updateActiveMenu(window.currentMenuPage || "today");
+    }
 
   } catch (error) {
     console.error("Erreur du menu :", error);
@@ -62,6 +92,7 @@ if (typeof updateActiveMenu === "function") {
   }
 }
 
+// Déconnexion
 async function logoutMission50() {
   try {
     const { error } = await supabaseClient.auth.signOut();
@@ -80,19 +111,18 @@ async function logoutMission50() {
   }
 }
 
-function initialiserMenu() {
-  afficherDateMenu();
-
-  if (typeof supabaseClient !== "undefined") {
-    syncSharedMenu();
-  }
+// Initialisation du menu
+async function initialiserMenu() {
+  await chargerMenu();
 }
 
-if (document.readyState === "complete") {
-  initialiserMenu();
+// Attendre que la page soit prête
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initialiserMenu);
 } else {
-  window.addEventListener("load", initialiserMenu);
+  initialiserMenu();
 }
 
+// Fonctions accessibles depuis les autres fichiers
 window.syncSharedMenu = syncSharedMenu;
 window.logoutMission50 = logoutMission50;
