@@ -232,12 +232,12 @@ function afficherThemes() {
           ${realisees} / ${total} missions · ${progression} %
         </span>
 
-        <div class="theme-card-progress">
-          <div
-            class="theme-card-progress-fill"
-            style="width:${progression}%"
-          ></div>
-        </div>
+        <span class="theme-card-progress">
+  <span
+    class="theme-card-progress-fill"
+    style="width:${progression}%"
+  ></span>
+</span>
       </button>
     `;
   }).join("");
