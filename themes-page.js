@@ -195,14 +195,25 @@ function estMissionDisponible(mission) {
   return isDue(mission);
 }
 
-// Affichage des thèmes
-function afficherThemes() {
+// Affichage des thèmesfunction afficherThemes() {
   const container = document.getElementById("themesList");
 
   container.innerHTML = window.MISSION_THEMES.map(theme => {
-    const nombre = missionsParTheme.filter(
+    const missions = missionsParTheme.filter(
       mission => mission.category === theme.name
-    ).length;
+    );
+
+    const total = missions.length;
+
+    const realisees = new Set(
+      completionsDuJour
+        .filter(completion => completion.mission.category === theme.name)
+        .map(completion => String(completion.mission.id))
+    ).size;
+
+    const progression = total > 0
+      ? Math.round((realisees / total) * 100)
+      : 0;
 
     return `
       <button
@@ -211,10 +222,21 @@ function afficherThemes() {
         onclick="ouvrirTheme('${echapperTexte(theme.name)}')"
       >
         <span class="theme-icon">${theme.icon}</span>
-        <span class="theme-name">${echapperTexte(theme.name)}</span>
-        <span class="theme-count">
-          ${nombre} mission${nombre > 1 ? "s" : ""}
+
+        <span class="theme-name">
+          ${echapperTexte(theme.name)}
         </span>
+
+        <span class="theme-count">
+          ${realisees} / ${total} missions · ${progression} %
+        </span>
+
+        <div class="theme-card-progress">
+          <div
+            class="theme-card-progress-fill"
+            style="width:${progression}%"
+          ></div>
+        </div>
       </button>
     `;
   }).join("");
