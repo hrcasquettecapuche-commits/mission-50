@@ -4,25 +4,28 @@ let missionsParTheme = [];
 async function chargerPageThemes() {
   console.log("Chargement de la page Thèmes...");
 
-  // 1. Récupérer la session existante
+  // 1. Vérifier la connexion
   const { data: { session }, error: sessionError } =
     await supabaseClient.auth.getSession();
 
   if (sessionError) {
     console.error("Erreur de session :", sessionError);
-    document.getElementById("themesList").textContent =
-      "Impossible de vérifier la connexion.";
+    alert("Erreur de connexion : " + sessionError.message);
     return;
   }
 
   if (!session) {
-    console.log("Aucune session trouvée.");
-    alert("Ta session n'est plus active. Reconnecte-toi depuis l'accueil.");
-    window.location.href = "index.html";
+    console.error("Aucune session trouvée sur themes.html");
+
+    document.getElementById("themesList").innerHTML =
+      "<p style='color:red'>Aucune session détectée. Reconnecte-toi depuis l'accueil.</p>";
+
     return;
   }
 
-  // 2. Retrouver le membre de la famille
+  console.log("Session détectée :", session.user.id);
+
+  // 2. Retrouver le profil familial
   const { data: member, error: memberError } =
     await supabaseClient
       .from("family_members")
@@ -31,22 +34,24 @@ async function chargerPageThemes() {
       .single();
 
   if (memberError || !member) {
-    console.error("Erreur membre :", memberError);
+    console.error("Erreur profil familial :", memberError);
 
-    document.getElementById("themesList").textContent =
-      "Impossible de retrouver ton profil familial.";
+    alert(
+      "Erreur profil familial : " +
+      (memberError?.message || "Aucun profil trouvé")
+    );
 
     return;
   }
 
-  window.currentMember = member;
+  console.log("Profil familial trouvé :", member);
 
-  console.log("Membre connecté :", member.display_name);
+  window.currentMember = member;
 
   // 3. Charger les missions actives de la famille
   const { data: missions, error } = await supabaseClient
     .from("missions")
-    .select("id, title, points, category, mission_type, duration_minutes")
+    .select("id, title, points, category, mission_type, duration_minutes, created_at")
     .eq("family_id", member.family_id)
     .eq("active", true)
     .order("created_at", { ascending: true });
@@ -62,14 +67,12 @@ async function chargerPageThemes() {
 
   missionsParTheme = missions || [];
 
-  console.log("Missions chargées :", missionsParTheme.length);
+  console.log("Missions chargées :", missionsParTheme);
 
-  // 4. Afficher les thèmes
   afficherThemes();
 }
 
-
-// AFFICHER LES 10 THÈMES
+// 4. Afficher les cartes des thèmes
 function afficherThemes() {
   const container = document.getElementById("themesList");
 
@@ -78,46 +81,36 @@ function afficherThemes() {
     return;
   }
 
-  if (!window.MISSION_THEMES || !window.MISSION_THEMES.length) {
-    container.textContent = "Les thèmes n'ont pas pu être chargés.";
-    console.error("MISSION_THEMES introuvable.");
+  if (!window.MISSION_THEMES) {
+    console.error("MISSION_THEMES introuvable. Vérifie themes.js.");
+    container.textContent = "Impossible de charger les thèmes.";
     return;
   }
 
   container.innerHTML = window.MISSION_THEMES.map(theme => {
-
     const nombre = missionsParTheme.filter(
       mission => (mission.category || "Autres") === theme.name
     ).length;
 
     return `
       <button
-        type="button"
         class="theme-card"
         style="background:${theme.color}"
         onclick="ouvrirTheme('${theme.name.replace(/'/g, "\\'")}')"
       >
         <span class="theme-icon">${theme.icon}</span>
-
-        <span class="theme-name">
-          ${theme.name}
-        </span>
-
+        <span class="theme-name">${theme.name}</span>
         <span class="theme-count">
           ${nombre} mission${nombre > 1 ? "s" : ""}
         </span>
       </button>
     `;
-
   }).join("");
 }
 
-
-// OUVRIR UN THÈME
+// 5. Ouvrir un thème et afficher ses missions
 function ouvrirTheme(nom) {
-  const theme = window.MISSION_THEMES.find(
-    t => t.name === nom
-  );
+  const theme = window.MISSION_THEMES.find(t => t.name === nom);
 
   if (!theme) return;
 
@@ -141,10 +134,8 @@ function ouvrirTheme(nom) {
 
   container.innerHTML = missions.map(mission => `
     <div class="theme-mission">
-
       <div>
         <strong>${echapperTexte(mission.title)}</strong>
-
         <div class="small">
           ${mission.mission_type === "timer"
             ? `⏱️ ${mission.duration_minutes} min`
@@ -152,23 +143,18 @@ function ouvrirTheme(nom) {
         </div>
       </div>
 
-      <span class="theme-points">
-        ${mission.points} pts
-      </span>
-
+      <span class="theme-points">${mission.points} pts</span>
     </div>
   `).join("");
 }
 
-
-// RETOUR À LA LISTE DES THÈMES
+// 6. Revenir à la liste des thèmes
 function backToThemes() {
   document.getElementById("themeDetail").classList.add("hidden");
   document.getElementById("themesOverview").classList.remove("hidden");
 }
 
-
-// SÉCURISER L'AFFICHAGE DES TITRES
+// 7. Sécuriser l'affichage des titres
 function echapperTexte(texte) {
   return String(texte ?? "").replace(/[&<>"']/g, caractere => ({
     "&": "&amp;",
@@ -179,6 +165,5 @@ function echapperTexte(texte) {
   })[caractere]);
 }
 
-
-// DÉMARRAGE DE LA PAGE
+// 8. Lancer le chargement
 window.addEventListener("DOMContentLoaded", chargerPageThemes);
