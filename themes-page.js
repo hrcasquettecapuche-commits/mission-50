@@ -146,8 +146,10 @@ function isDue(mission) {
   const dates = datesDeCompletion[completionKey] || [];
 
   if (dates.length && mission.cooldown > 0) {
-    const lastDate = new Date(dates[dates.length - 1] + "T00:00:00");
-    const nextDate = new Date(lastDate);
+  const referenceDate = new Date(
+  (mission.missionMode === "multiple" ? dates[0] : dates[dates.length - 1]) + "T00:00:00"
+);
+const nextDate = new Date(referenceDate);
 
     nextDate.setDate(nextDate.getDate() + mission.cooldown);
 
