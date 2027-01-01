@@ -478,7 +478,6 @@ let timerInterval=null,currentMission=null,seconds=0;
 
 function save(){localStorage.setItem("mission50",JSON.stringify(data))}
 
-
 function isDue(m) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -489,20 +488,28 @@ function isDue(m) {
   if (m.repeat === "once" && m.date !== date) return false;
   if (m.repeat === "weekly" && !(m.days || []).includes(day)) return false;
 
- const completionKey =
-  (m.missionMode === "individual" || m.missionMode === "multiple")
-    ? m.id + "_" + window.currentMember.user_id
-    : m.id;
+  const completionKey =
+    m.missionMode === "individual"
+      ? m.id + "_" + window.currentMember.user_id
+      : m.id;
 
   const completions = data.completionDates?.[completionKey] || [];
 
   if (completions.length > 0 && (m.cooldown || 0) > 0) {
-    const lastDate = new Date(completions[completions.length - 1] + "T00:00:00");
-    const nextDate = new Date(lastDate);
+    const referenceDate = new Date(
+      (m.missionMode === "multiple"
+        ? completions[0]
+        : completions[completions.length - 1]) + "T00:00:00"
+    );
 
+    const nextDate = new Date(referenceDate);
     nextDate.setDate(nextDate.getDate() + m.cooldown);
 
-    if (today < nextDate) return false;
+    if (m.missionMode === "multiple") {
+      if (today > referenceDate && today < nextDate) return false;
+    } else {
+      if (today < nextDate) return false;
+    }
   }
 
   return ["daily", "weekly", "once"].includes(m.repeat);
