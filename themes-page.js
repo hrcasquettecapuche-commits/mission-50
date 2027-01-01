@@ -33,7 +33,7 @@ async function chargerPageThemes() {
   }
 
   window.currentMember = member;
-
+document.getElementById("navThemes")?.classList.add("active");
   await chargerMissions();
   await chargerCompletions();
   afficherThemes();
