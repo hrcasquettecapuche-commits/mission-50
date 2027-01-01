@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#315b42">
+  <link rel="icon" type="image/png" href="mission50.png">
+  <link rel="stylesheet" href="commun.css">
+  <link rel="stylesheet" href="menu.css">
+
+  <title>Activité du membre – MISSION 50</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="themes.js"></script>
+  <script>
+    const SUPABASE_URL = "https://zbnaslwgfsbcwubbwbcj.supabase.co";
+
+    // Recopie ici la même clé Supabase que dans index.html
+    const SUPABASE_KEY = "REMPLACE_PAR_TA_CLE_SUPABASE";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f4f3e9;
+      color: #243329;
+      font-family: Arial, sans-serif;
+    }
+
+    main {
+      max-width: 650px;
+      margin: auto;
+      padding: 15px 20px 35px;
+    }
+
+    h1 { font-size: 28px; margin: 0; }
+    h2 { font-size: 20px; }
+
+    .card {
+      background: #fffef8;
+      border-radius: 22px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 3px 15px #263b2410;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 2px;
+      font-weight: bold;
+      color: #49664e;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .stat {
+      background: #f1f4ec;
+      border-radius: 15px;
+      padding: 15px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 25px;
+      color: #426b50;
+      margin-top: 7px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0 15px;
+      border: 1px solid #ccd4c8;
+      border-radius: 10px;
+      font-size: 16px;
+      background: white;
+    }
+
+    .mission {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid #e1e5d9;
+    }
+
+    .mission:last-child { border-bottom: 0; }
+
+    .points {
+      font-weight: bold;
+      color: #496e50;
+      white-space: nowrap;
+    }
+
+    .small {
+      font-size: 13px;
+      color: #6b756c;
+    }
+
+    .empty {
+      color: #6b756c;
+      text-align: center;
+      padding: 20px 5px;
+    }
+
+    .back {
+      display: inline-block;
+      margin-bottom: 18px;
+      color: #496e50;
+      font-weight: bold;
+      text-decoration: none;
+    }
+  </style>
+
+  <script src="menu.js" defer></script>
+</head>
+
+<body>
+  <div id="sharedMenu"></div>
+
+  <main>
+    <a class="back" href="index.html">← Retour à l'accueil</a>
+
+    <div class="card">
+      <div class="eyebrow">ACTIVITÉ DE LA FAMILLE</div>
+      <h1 id="memberName">Chargement...</h1>
+      <p class="small">Son parcours dans MISSION 50</p>
+    </div>
+
+    <div class="card">
+      <div class="stats">
+        <div class="stat">
+          <div class="small">POINTS CUMULÉS</div>
+          <strong id="totalPoints">–</strong>
+        </div>
+
+        <div class="stat">
+          <div class="small">JOURS D'AFFILÉE</div>
+          <strong id="streak">–</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Historique des missions</h2>
+
+      <label for="activityDate">Choisir une date</label>
+      <input type="date" id="activityDate">
+
+      <div id="dailyTotal" class="eyebrow"></div>
+      <div id="missionHistory">
+        <p class="empty">Chargement de l'activité...</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const memberId = new URLSearchParams(location.search).get("user_id");
+
+    let allCompletions = [];
+    let missionNames = {};
+
+    function todayKey() {
+      const now = new Date();
+      const local = new Date(
+        now.getTime() - now.getTimezoneOffset() * 60000
+      );
+      return local.toISOString().slice(0, 10);
+    }
+
+    function formatDate(dateString) {
+      return new Date(dateString + "T12:00:00").toLocaleDateString(
+        "fr-FR",
+        { weekday: "long", day: "numeric", month: "long", year: "numeric" }
+      );
+    }
+
+    async function loadActivity() {
+      if (!memberId) {
+        document.getElementById("memberName").textContent =
+          "Membre introuvable";
+        return;
+      }
+
+      const { data: userData, error: userError } =
+        await supabaseClient.auth.getUser();
+
+      if (userError || !userData.user) {
+        document.getElementById("memberName").textContent =
+          "Connexion nécessaire";
+        document.getElementById("missionHistory").innerHTML =
+          '<p class="empty">Connecte-toi depuis la page d’accueil.</p>';
+        return;
+      }
+
+      const { data: currentMember, error: currentError } =
+        await supabaseClient
+          .from("family_members")
+          .select("user_id, family_id")
+          .eq("user_id", userData.user.id)
+          .single();
+
+      if (currentError || !currentMember) {
+        throw new Error("Impossible de retrouver ton profil familial.");
+      }
+
+      const { data: member, error: memberError } =
+        await supabaseClient
+          .from("family_members")
+          .select("user_id, display_name")
+          .eq("user_id", memberId)
+          .eq("family_id", currentMember.family_id)
+          .single();
+
+      if (memberError || !member) {
+        throw new Error("Ce membre n'a pas été trouvé dans ta famille.");
+      }
+
+      document.getElementById("memberName").textContent = member.display_name;
+
+      const { data: missions, error: missionsError } =
+        await supabaseClient
+          .from("missions")
+          .select("id, title")
+          .eq("family_id", currentMember.family_id);
+
+      if (missionsError) throw missionsError;
+
+      missionNames = {};
+      (missions || []).forEach(mission => {
+        missionNames[mission.id] = mission.title;
+      });
+
+      const { data: rows, error: rowsError } =
+        await supabaseClient
+          .from("mission_completions")
+          .select("mission_id, points_awarded, user_id, completed_on")
+          .eq("family_id", currentMember.family_id)
+          .eq("user_id", memberId)
+          .order("completed_on", { ascending: false });
+
+      if (rowsError) throw rowsError;
+
+      allCompletions = rows || [];
+
+      const total = allCompletions.reduce(
+        (sum, row) => sum + Number(row.points_awarded || 0), 0
+      );
+
+      document.getElementById("totalPoints").textContent = total + " pts";
+
+      calculateStreak();
+
+      const dateInput = document.getElementById("activityDate");
+      dateInput.value = todayKey();
+      dateInput.addEventListener("change", displaySelectedDate);
+
+      displaySelectedDate();
+    }
+
+    function calculateStreak() {
+      const dailyPoints = {};
+
+      allCompletions.forEach(row => {
+        dailyPoints[row.completed_on] =
+          (dailyPoints[row.completed_on] || 0) +
+          Number(row.points_awarded || 0);
+      });
+
+      let date = new Date(todayKey() + "T12:00:00");
+
+      // Si l'objectif du jour n'est pas encore atteint,
+      // on commence le calcul à partir de la veille.
+      if ((dailyPoints[todayKey()] || 0) < 50) {
+        date.setDate(date.getDate() - 1);
+      }
+
+      let streak = 0;
+
+      while (true) {
+        const key = date.toISOString().slice(0, 10);
+
+        if ((dailyPoints[key] || 0) < 50) break;
+
+        streak++;
+        date.setDate(date.getDate() - 1);
+      }
+
+      document.getElementById("streak").textContent =
+        streak + (streak > 1 ? " jours" : " jour");
+    }
+
+    function displaySelectedDate() {
+      const selectedDate = document.getElementById("activityDate").value;
+      const container = document.getElementById("missionHistory");
+
+      if (!selectedDate) return;
+
+      const rows = allCompletions.filter(
+        row => row.completed_on === selectedDate
+      );
+
+      const total = rows.reduce(
+        (sum, row) => sum + Number(row.points_awarded || 0), 0
+      );
+
+      document.getElementById("dailyTotal").textContent =
+        formatDate(selectedDate) + " · " + total + " POINTS";
+
+      if (rows.length === 0) {
+        container.innerHTML =
+          '<p class="empty">Aucune mission validée ce jour-là.</p>';
+        return;
+      }
+
+      container.innerHTML = rows.map(row => {
+        const title = missionNames[row.mission_id] || "Mission";
+
+        return `
+          <div class="mission">
+            <div>
+              <strong>${escapeHTML(title)}</strong>
+              <div class="small">Mission validée</div>
+            </div>
+            <div class="points">+${Number(row.points_awarded)} pts</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[char]);
+    }
+
+    loadActivity().catch(error => {
+      console.error(error);
+      document.getElementById("missionHistory").innerHTML =
+        '<p class="empty">Erreur de chargement : ' +
+        escapeHTML(error.message) + '</p>';
+    });
+  </script>
+</body>
+</html>
