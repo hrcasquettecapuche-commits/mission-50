@@ -139,10 +139,9 @@ function isDue(mission) {
   }
 
   const completionKey =
-    mission.missionMode === "individual" ||
-    mission.missionMode === "multiple"
-      ? mission.id + "_" + window.currentMember.user_id
-      : mission.id;
+  mission.missionMode === "individual"
+    ? mission.id + "_" + window.currentMember.user_id
+    : mission.id;
 
   const dates = datesDeCompletion[completionKey] || [];
 
