@@ -544,4 +544,6 @@ function echapperTexte(texte) {
 window.addEventListener("DOMContentLoaded", () => {
   window.currentMenuPage = "themesPage";
   chargerPageThemes();
+
+  document.getElementById("navThemes")?.classList.add("active");
 });
