@@ -184,9 +184,13 @@ function estMissionDisponible(mission) {
     if (estDejaValideeParMoi(mission)) return false;
   }
 
-  if (mission.missionMode === "collective" && estDejaValideeParMoi(mission)) {
-    return false;
-  }
+ if (mission.missionMode === "collective") {
+  const dejaValidee = completionsDuJour.some(completion =>
+    String(completion.mission.id) === String(mission.id)
+  );
+
+  if (dejaValidee) return false;
+}
 
   if (mission.missionMode === "individual" && estDejaValideeParMoi(mission)) {
     return false;
