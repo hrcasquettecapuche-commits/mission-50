@@ -34,9 +34,9 @@
     </button>
 
     <button id="navThemes"
-      onclick="window.location.href='themes.html'">
-      🎨 Thèmes
-    </button>
+  onclick="if (typeof showPage === 'function') showPage('themesPage'); else window.location.href='index.html?section=themesPage'">
+  🎨 Thèmes
+</button>
 
     <button id="navHistory"
       onclick="window.location.href='historique.html'">
