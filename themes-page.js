@@ -541,4 +541,7 @@ function echapperTexte(texte) {
   })[caractere]);
 }
 
-window.addEventListener("DOMContentLoaded", chargerPageThemes);
+window.addEventListener("DOMContentLoaded", () => {
+  window.currentMenuPage = "themesPage";
+  chargerPageThemes();
+});
