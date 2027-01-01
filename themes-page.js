@@ -153,7 +153,11 @@ const nextDate = new Date(referenceDate);
 
     nextDate.setDate(nextDate.getDate() + mission.cooldown);
 
-    if (today < nextDate) return false;
+    if (mission.missionMode === "multiple") {
+  if (today > referenceDate && today < nextDate) return false;
+} else {
+  if (today < nextDate) return false;
+}
   }
 
   return ["daily", "weekly", "once"].includes(mission.repeat);
